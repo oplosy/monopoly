@@ -7,6 +7,13 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The upload key and its passwords stay outside the repository, which is public.
+def uploadKeyFile = new File(System.getProperty('user.home'), '.android/card-game-upload.properties')
+def uploadKey = new Properties()
+if (uploadKeyFile.exists()) {
+    uploadKeyFile.withInputStream { uploadKey.load(it) }
+}
+
 android {
     namespace = "dev.dealcity.preview"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,11 +29,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeyFile.exists()) {
+            upload {
+                storeFile new File(uploadKey['storeFile'])
+                storePassword uploadKey['storePassword']
+                keyAlias uploadKey['keyAlias']
+                keyPassword uploadKey['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig uploadKeyFile.exists() ? signingConfigs.upload : null
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+tasks.matching { it.name == 'bundleRelease' }.configureEach {
+    doLast {
+        logger.quiet(uploadKeyFile.exists() ? 'The bundle is signed with the upload key.' : "The bundle is NOT signed: ${uploadKeyFile} does not exist.")
     }
 }
 
