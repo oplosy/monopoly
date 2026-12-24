@@ -15,7 +15,7 @@
 .home h1 { font-size: clamp(44px, 15vh, 64px); line-height: 1; }
 .home nav { flex: none; display: flex; flex-direction: column; gap: 10px; width: 340px; }
 .home nav > * { flex: none; }
-.home .pair > .choice { flex: 1; width: auto; min-width: 0; padding-inline: 8px; }
+.home .pair > .choice, .settings .pair > .choice { flex: 1; width: auto; min-width: 0; padding-inline: 8px; }
 .notice { display: flex; align-items: center; gap: 12px; max-width: 620px; margin: 0; padding: 8px 14px; border-radius: 12px; background: rgb(0 0 0 / 0.45); font-size: 15px; }
 .notice .option { flex: none; }
 
@@ -44,3 +44,6 @@
 .rules li svg { flex: none; width: 52px; }
 .rules li b { display: block; }
 .hints-again { flex: none; width: auto; justify-self: start; }
+.policy { align-self: flex-start; width: 100%; max-width: 760px; font-size: 16px; line-height: 1.45; user-select: text; -webkit-user-select: text; }
+.policy p { margin: 0 0 10px; }
+.policy a { display: inline-block; padding: 10px 0; color: var(--gold); }

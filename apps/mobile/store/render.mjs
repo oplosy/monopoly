@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import process from 'node:process';
 import { build, preview } from 'vite';
 import { BACK, FRONT, MONO } from './art/icon.mjs';
+import { CONTACT_EMAIL } from '../src/words/privacy.ts';
 import { TABLE } from './art/table.mjs';
 
 const root = resolve(import.meta.dirname, '..');
@@ -167,6 +168,7 @@ function jpegSize(file) {
 
 function check() {
   const faults = [];
+  if (!CONTACT_EMAIL) faults.push('src/words/privacy.ts: no contact email');
   for (const lang of LANGUAGES) {
     const parts = listing(lang);
     for (const [key, limit] of Object.entries(LIMITS)) {

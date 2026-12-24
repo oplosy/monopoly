@@ -12,3 +12,4 @@ for_table/
 
 # Drawn again at any time by apps/mobile/store/render.mjs.
 apps/mobile/store/shots/
+apps/mobile/store/site/

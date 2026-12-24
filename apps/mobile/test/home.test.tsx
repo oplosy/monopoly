@@ -8,6 +8,7 @@ import { serializeSave } from '../src/match/save';
 import { scene } from '../src/scenes';
 import { createStore, type KeyValue } from '../src/store';
 import { setLanguage } from '../src/words';
+import { PRIVACY, PRIVACY_URL } from '../src/words/privacy';
 import { button, handCard, settle, tap } from './dom';
 import { saved } from './table';
 
@@ -151,5 +152,27 @@ describe('settings', () => {
     await launch();
     expect(getMotion()).toBe('on');
     expect(screen.queryByRole('status')).toBeNull();
+  });
+});
+
+describe('privacy policy', () => {
+  it('opens from Settings in the chosen language, and goes back there', async () => {
+    await launch();
+    await press('Settings');
+    await press('Türkçe');
+    await press('Gizlilik politikası');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Gizlilik politikası');
+    for (const paragraph of PRIVACY.tr.paragraphs) expect(screen.getByText(paragraph)).toBeInTheDocument();
+    await press('Geri');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Ayarlar');
+  });
+
+  it('opens its web page outside the app, so a game is never replaced', async () => {
+    await launch();
+    await press('Settings');
+    await press('Privacy policy');
+    const link = screen.getByRole('link', { name: PRIVACY_URL });
+    expect(link).toHaveAttribute('href', PRIVACY_URL);
+    expect(link).toHaveAttribute('target', '_blank');
   });
 });
