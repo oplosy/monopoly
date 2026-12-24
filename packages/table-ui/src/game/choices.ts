@@ -1,4 +1,5 @@
-import { COLORS, getCard, type Color, type GameView, type Intent, type IntentOf, type PropertyGroup } from '@deal-city/engine';
+import { getCard, type Color, type GameView, type Intent, type IntentOf, type PropertyGroup } from '@deal-city/engine';
+import { WORDS } from '../words';
 
 export type PlayKind =
   | 'property' | 'passGo' | 'birthday' | 'debtCollector' | 'rent'
@@ -31,32 +32,10 @@ export interface PlayOption {
 }
 
 function label(kind: PlayKind, cardId: string, intents: readonly Intent[]): string {
-  switch (kind) {
-    case 'property': {
-      const colors = intents.flatMap((i) => (i.type === 'playProperty' ? [i.color] : []));
-      return colors.length === 1 ? `Play as a ${COLORS[colors[0]!].name} property` : 'Play as a property';
-    }
-    case 'bank':
-      return `Bank it (+${getCard(cardId).value}M)`;
-    case 'passGo':
-      return 'Payday: draw 2 cards';
-    case 'birthday':
-      return "It's my birthday: everyone pays 2M";
-    case 'debtCollector':
-      return 'Collect 5M: pick a player';
-    case 'rent':
-      return 'Charge rent';
-    case 'slyDeal':
-      return 'Sly Deal: pick a property';
-    case 'forcedDeal':
-      return 'Forced Deal: pick two properties';
-    case 'dealBreaker':
-      return 'Deal Breaker: pick a complete set';
-    case 'house':
-      return 'Build a House';
-    case 'hotel':
-      return 'Build a Hotel';
-  }
+  if (kind === 'bank') return WORDS.play.bank(getCard(cardId).value);
+  if (kind !== 'property') return WORDS.play[kind];
+  const colors = intents.flatMap((i) => (i.type === 'playProperty' ? [i.color] : []));
+  return WORDS.play.property(colors.length === 1 ? WORDS.colors[colors[0]!].name : null);
 }
 
 /** The legal ways to play one hand card, grouped into menu entries. */
@@ -103,20 +82,19 @@ export function moveOptions(legal: readonly Intent[], cardId: string, groups: re
   return legal
     .filter((i): i is IntentOf<'moveProperty'> => i.type === 'moveProperty' && i.card === cardId)
     .map((intent) => {
-      const colorName = COLORS[intent.color].name;
+      const color = WORDS.colors[intent.color].name;
       const flip = current !== undefined && intent.color !== current.color;
-      if (intent.toGroup === 'new') return { intent, label: flip ? `Flip to ${colorName}` : `Move to a new ${colorName} group` };
+      if (intent.toGroup === 'new') return { intent, label: WORDS.play.toNewGroup(color, flip) };
       const size = groups.find((g) => g.id === intent.toGroup)?.cards.length ?? 0;
-      const join = `join the ${colorName} group with ${size} card${size === 1 ? '' : 's'}`;
-      return { intent, label: flip ? `Flip to ${colorName} and ${join}` : `Move to ${join.replace(/^join /, '')}` };
+      return { intent, label: WORDS.play.toGroup(color, size, flip) };
     });
 }
 
 /** Why a hand card cannot be played right now, or null when it has at least one legal play. */
 export function playBlocker(view: GameView, options: readonly PlayOption[]): string | null {
-  if (view.winner) return 'The game is over.';
-  if (view.turn.playerId !== view.me) return "It's not your turn.";
-  if (view.turn.phase !== 'play') return "You can't play cards right now.";
-  if (view.turn.playsLeft <= 0) return 'You have no plays left this turn.';
-  return options.length > 0 ? null : "This card can't be played right now.";
+  if (view.winner) return WORDS.play.gameOver;
+  if (view.turn.playerId !== view.me) return WORDS.play.notYourTurn;
+  if (view.turn.phase !== 'play') return WORDS.play.notNow;
+  if (view.turn.playsLeft <= 0) return WORDS.play.noPlays;
+  return options.length > 0 ? null : WORDS.play.cannot;
 }

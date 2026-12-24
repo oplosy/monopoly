@@ -2,7 +2,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { makeState } from '@deal-city/engine/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { button, handCard, openScene, settle, sheet, tap, tile } from './dom';
+import { button, handCard, openScene, sheet, tap, tile } from './dom';
 import { saved } from './table';
 
 describe('playing a card', () => {
@@ -113,13 +113,13 @@ describe('answering', () => {
     await tap(document.querySelector('.sheet-backdrop')!);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(sheet()).toBeVisible();
-    await tap(button(/Just Say No/));
+    await tap(button(/No Way/));
     expect(sent).toEqual([{ type: 'respondJustSayNo', card: 'act-justSayNo-1' }]);
   });
 
   it('lets me answer a cancelled action', async () => {
     const { sent } = await openScene('countered');
-    expect(sheet()).toHaveTextContent('Bora said Just Say No');
+    expect(sheet()).toHaveTextContent('Bora said No Way');
     await tap(button('Let it go'));
     expect(sent).toMatchObject([{ type: 'acceptAction', targetPlayer: 'bora' }]);
   });
@@ -218,16 +218,4 @@ describe('the table', () => {
     expect(view().winner).toBeNull();
   });
 
-  it('starts a game against two bots from the menu', async () => {
-    const { view } = await openScene('start');
-    await tap(tile(/^Menu/));
-    const before = view().version;
-    await tap(button(/2 opponents/));
-    // A slip must not cost me the game I am in.
-    expect(view().version).toBe(before);
-    expect(view().players).toHaveLength(2);
-    await tap(button('Start a new game'));
-    await settle();
-    expect(view().players).toHaveLength(3);
-  });
 });

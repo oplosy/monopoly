@@ -1,7 +1,7 @@
 import { CardFace, cardLabel } from '@deal-city/table-ui/cards';
 import { useAnchor, useHidden } from '@deal-city/table-ui/motion';
 import type { CardInteraction, TableInteraction } from '@deal-city/table-ui/play';
-import { TEXT } from '../text';
+import { TEXT } from '../words';
 import type { HandDrag } from './hand-drag';
 import { useWidth } from './measure';
 import { Spot } from './PhoneStage';

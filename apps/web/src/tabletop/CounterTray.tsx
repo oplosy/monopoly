@@ -1,6 +1,6 @@
 import type { Intent, IntentOf, Pending } from '@deal-city/engine';
 import { useRef } from 'react';
-import { ACTION_TITLES, type Names } from '@deal-city/table-ui/game';
+import { actionTitle, type Names } from '@deal-city/table-ui/game';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { useAnchoredPosition, type Box } from './anchored';
 import { Countdown } from './Countdown';
@@ -35,7 +35,7 @@ export function CounterTray({ pending, targets, legal, name, deadline, anchor, a
       {targets.map((t) => {
         const back = legal.find((i): i is IntentOf<'respondJustSayNo'> => i.type === 'respondJustSayNo' && i.targetPlayer === t);
         const drop = legal.find((i): i is IntentOf<'acceptAction'> => i.type === 'acceptAction' && i.targetPlayer === t);
-        const said = `${name(t)} said Just Say No to your ${ACTION_TITLES[pending.kind]}`;
+        const said = `${name(t)} said Just Say No to your ${actionTitle(pending.kind)}`;
         return (
           <div key={t} role="group" aria-label={said} className="counter-row">
             <p className="tray-title">{`${said}.`}</p>

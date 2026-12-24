@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Deal City</string>
+    <string name="title_activity_main">Deal City</string>
+    <string name="package_name">dev.dealcity.preview</string>
+    <string name="custom_url_scheme">dev.dealcity.preview</string>
+</resources>

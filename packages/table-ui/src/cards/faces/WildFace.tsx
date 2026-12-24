@@ -1,4 +1,5 @@
-import { COLORS, COLOR_KEYS, MULTICOLOR_WILD_TEXT, type Color } from '@deal-city/engine';
+import { COLORS, COLOR_KEYS, type Color } from '@deal-city/engine';
+import { WORDS, upper } from '../../words';
 import { CardSvg, GlyphChip, H, RentLadder, ValueBadge, W, type FaceProps } from '../parts';
 import { round2 } from '../text';
 import { FONT_DISPLAY, INK, MUTED, PAPER, inkOn } from '../theme';
@@ -7,14 +8,15 @@ type WildProps = FaceProps<'wild'> & { activeColor?: Color };
 
 function WildHalf({ color, value }: { color: Color; value: number }) {
   const info = COLORS[color];
+  const words = WORDS.colors[color];
   const on = inkOn(info.hex);
   return (
     <g>
       <rect width={W} height={58} fill={info.hex} />
       <text x={W / 2} y={36} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={19} letterSpacing={2} fill={on}>
-        {info.name.toUpperCase()}
+        {upper(words.name)}
       </text>
-      <GlyphChip glyph={info.glyph} x={206} y={29} />
+      <GlyphChip glyph={words.glyph} x={206} y={29} />
       <ValueBadge value={value} y={29} />
       <RentLadder color={color} x={40} y={80} width={170} rowHeight={21} fontSize={13} />
     </g>
@@ -36,7 +38,7 @@ function TwoColorWild({ card, label, className, activeColor }: WildProps) {
       <line x1={16} x2={W - 16} y1={H / 2} y2={H / 2} stroke={INK} strokeOpacity={0.25} strokeDasharray="4 4" />
       <rect x={93} y={H / 2 - 12} width={64} height={24} rx={12} fill={INK} />
       <text x={W / 2} y={H / 2} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={12} letterSpacing={3} fill={PAPER}>
-        WILD
+        {WORDS.card.wild}
       </text>
     </CardSvg>
   );
@@ -51,13 +53,13 @@ function MultiColorWild({ label, className, activeColor }: WildProps) {
       ))}
       <rect x={40} y={40} width={170} height={32} rx={16} fill={PAPER} />
       <text x={W / 2} y={56} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={13} letterSpacing={3} fill={INK}>
-        PROPERTY WILD
+        {WORDS.card.propertyWild}
       </text>
       <text x={W / 2} y={150} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={22} fill={INK}>
-        Any color
+        {WORDS.card.anyColor}
       </text>
       <text x={W / 2} y={172} textAnchor="middle" fontFamily={FONT_DISPLAY} fontSize={12} fill={MUTED}>
-        {MULTICOLOR_WILD_TEXT}
+        {WORDS.card.noCash}
       </text>
       {COLOR_KEYS.map((c, i) => {
         const angle = (i / COLOR_KEYS.length) * 2 * Math.PI - Math.PI / 2;
@@ -77,7 +79,7 @@ function MultiColorWild({ label, className, activeColor }: WildProps) {
       })}
       <circle cx={W / 2} cy={ringY} r={24} fill={PAPER} stroke={INK} strokeWidth={2} />
       <text x={W / 2} y={ringY} textAnchor="middle" dominantBaseline="central" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={11} letterSpacing={1} fill={INK}>
-        ANY
+        {WORDS.card.any}
       </text>
     </CardSvg>
   );

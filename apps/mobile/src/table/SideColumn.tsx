@@ -1,7 +1,7 @@
 import { PLAYS_PER_TURN, totalValue } from '@deal-city/engine';
 import { CardBack, CardFace } from '@deal-city/table-ui/cards';
 import { CountUp, useAnchor, useCountShift, useLanded } from '@deal-city/table-ui/motion';
-import { TEXT } from '../text';
+import { TEXT } from '../words';
 import { zoneClass, type DragState } from './hand-drag';
 import { BankSpots } from './PhoneStage';
 

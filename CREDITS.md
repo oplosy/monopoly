@@ -18,6 +18,10 @@ The tunes are synthesized in code (`packages/table-ui/src/audio/synth.ts`) and a
 
 The phone app bundles three typefaces from Google Fonts in `apps/mobile/src/fonts/`, all under the SIL Open Font License 1.1 (the licence texts are beside the files): Bricolage Grotesque, IBM Plex Mono and Kode Mono.
 
+## Software
+
+The phone app runs on Capacitor (https://capacitorjs.com), copyright Drifty Co., under the MIT License.
+
 ## Art
 
 All card art, characters and scenery are drawn in code as SVG and are original to Deal City.

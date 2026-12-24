@@ -93,6 +93,23 @@ describe('a save that cannot be used', () => {
     ['with a card in the wrong colour', () => broken((s) => void (s.state.players[1]!.groups[0]!.color = 'red'))],
     ['with a damaged random state', () => broken((s) => void (s.state.rngState.key = [1, 2]))],
     ['with a reused group id', () => broken((s) => void (s.state.nextGroupId = 1))],
+    ['with an action against its own player', () => broken((s) => void Object.assign(s, saved({ ...birthdayBill(), pending: { ...birthdayBill().pending!, targets: [{ playerId: 'bora', stage: 'pay', jsnCount: 0 }] } })))],
+    ...(
+      [
+        ['with an action that has no card', { cardIds: [] }],
+        ['with an action on an unknown card', { targetCard: 'nope' }],
+        ['with an action on an unknown set', { targetGroup: 'nope' }],
+      ] as const
+    ).map(([name, change]): [string, () => string] => [
+      name,
+      () => {
+        // In the counter stage the plainest move never looks at these, so only a check of their own finds them.
+        const bill = birthdayBill();
+        const targets = bill.pending!.targets.map((t) => ({ ...t, stage: 'counter' as const, jsnCount: 1 }));
+        expect(parseSave(JSON.stringify(saved({ ...bill, pending: { ...bill.pending!, targets } }))).ok).toBe(true);
+        return JSON.stringify(saved({ ...bill, pending: { ...bill.pending!, targets, ...change } } as typeof bill));
+      },
+    ]),
     ['already finished', () => broken((s) => void (s.state.winner = 'me'))],
   ])('refuses one %s', (_name, raw) => {
     expect(parseSave(raw())).toEqual({ ok: false, reason: 'unreadable' });

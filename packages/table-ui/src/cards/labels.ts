@@ -1,24 +1,22 @@
-import { ACTIONS, COLORS, getCard, type Color } from '@deal-city/engine';
-
-const names = (colors: readonly Color[]) => colors.map((c) => COLORS[c].name).join(' or ');
+import { getCard, type Color } from '@deal-city/engine';
+import { WORDS, colorNames, propertyName } from '../words';
 
 /** Accessible name for a card, used as aria-label and <title>. A wildcard also names its current color. */
 export function cardLabel(id: string, activeColor?: Color): string {
   const card = getCard(id);
+  const words = WORDS.card;
   switch (card.type) {
     case 'money':
-      return `${card.value}M money`;
+      return words.moneyLabel(card.value);
     case 'property':
-      return `${card.name}, ${COLORS[card.color].name} property, worth ${card.value}M`;
+      return words.propertyLabel(propertyName(id), WORDS.colors[card.color].name, card.value);
     case 'wild': {
-      const base = card.any
-        ? 'Property wildcard, any color, no cash value'
-        : `Property wildcard, ${names(card.colors)}, worth ${card.value}M`;
-      return activeColor ? `${base}, currently ${COLORS[activeColor].name}` : base;
+      const base = words.wildLabel(card.any ? null : colorNames(card.colors), card.value);
+      return activeColor ? words.currently(base, WORDS.colors[activeColor].name) : base;
     }
     case 'rent':
-      return card.any ? `Wild rent, any color, worth ${card.value}M` : `Rent, ${names(card.colors)}, worth ${card.value}M`;
+      return words.rentLabel(card.any ? null : colorNames(card.colors), card.value);
     case 'action':
-      return `${ACTIONS[card.action].name}, action, worth ${card.value}M`;
+      return words.actionLabel(WORDS.actions[card.action].name, card.value);
   }
 }

@@ -5,8 +5,9 @@ import {
 } from '@deal-city/table-ui/game';
 import { useStaged } from '@deal-city/table-ui/motion';
 import { startOption, type FlowActions } from '@deal-city/table-ui/play';
-import { useState, type CSSProperties } from 'react';
-import { TEXT } from '../../text';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { WORDS } from '@deal-city/table-ui/words';
+import { TEXT } from '../../words';
 import { Sheet } from './Sheet';
 
 interface Props extends FlowActions {
@@ -16,11 +17,12 @@ interface Props extends FlowActions {
   name: Names;
   /** Open this option's own question at once: a drop already chose the kind of play. */
   initialOpen?: PlayKind | null;
+  hint?: ReactNode;
   onClose(): void;
 }
 
 /** A hand card, large, beside everything it can do. */
-export function PlaySheet({ card, options, view, name, initialOpen = null, onClose, send, aimAt }: Props) {
+export function PlaySheet({ card, options, view, name, initialOpen = null, hint, onClose, send, aimAt }: Props) {
   const [open, setOpen] = useState<PlayKind | null>(initialOpen);
   const opened = options.find((o) => o.kind === open);
   const busy = useStaged((s) => s.busy);
@@ -31,6 +33,7 @@ export function PlaySheet({ card, options, view, name, initialOpen = null, onClo
     <Sheet label={TEXT.play(cardName(card))} onClose={onClose} className="play-sheet">
       <CardFace id={card} className="card big-card" />
       <fieldset className="choices" disabled={busy}>
+        {!opened && hint}
         {reason && <p>{reason}</p>}
         {!reason && opened?.kind === 'property' && <ColorSteps intents={opened.intents as IntentOf<'playProperty'>[]} onSend={send} onBack={back} />}
         {!reason && opened?.kind === 'rent' && <RentSteps intents={opened.intents as IntentOf<'playRent'>[]} view={view} name={name} onSend={send} onBack={back} />}
@@ -62,7 +65,7 @@ function ColorSteps({ intents, onSend, onBack }: { intents: readonly IntentOf<'p
       <div className="chips">
         {intents.map((i) => (
           <button key={i.color} type="button" className="color" style={paint(i.color)} onClick={() => onSend(i)}>
-            {COLORS[i.color].name}
+            {WORDS.colors[i.color].name}
           </button>
         ))}
       </div>
@@ -101,7 +104,7 @@ function RentSteps({ intents, view, name, onSend, onBack }: RentProps) {
         <div className="chips">
         {colors.map((c) => (
           <button key={c} type="button" className="color" aria-pressed={c === color} style={paint(c)} onClick={() => setColor(c)}>
-            {`${COLORS[c].name} ${TEXT.money(bestRent(me, c))}`}
+            {`${WORDS.colors[c].name} ${TEXT.money(bestRent(me, c))}`}
           </button>
         ))}
       </div>

@@ -1,4 +1,5 @@
-import { COLORS, rentRuleText } from '@deal-city/engine';
+import { COLORS } from '@deal-city/engine';
+import { WORDS, colorNames } from '../../words';
 import { MEDALLION, PlayCard, type FaceProps } from '../parts';
 import { round2 } from '../text';
 import { FONT_NUM, INK, PAPER, RENT_COLOR } from '../theme';
@@ -18,7 +19,7 @@ export function RentFace({ card, label, className }: FaceProps<'rent'>) {
   const step = (2 * Math.PI) / card.colors.length;
   const start = -Math.PI / 2;
   return (
-    <PlayCard label={label} className={className} color={RENT_COLOR} value={card.value} name="Rent" rule={rentRuleText(card)}>
+    <PlayCard label={label} className={className} color={RENT_COLOR} value={card.value} name={WORDS.card.rent} rule={WORDS.card.rentRule(card.any ? null : colorNames(card.colors))}>
       <g className="rent-wheel">
         {card.colors.map((c, i) => (
           <path key={c} data-slice={c} d={slicePath(cx, cy, WHEEL_R, start + i * step, start + (i + 1) * step)} fill={COLORS[c].hex} stroke={PAPER} strokeWidth={2} />

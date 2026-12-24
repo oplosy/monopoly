@@ -6,9 +6,13 @@ import { useStage, useStaged, useStageEffect } from '@deal-city/table-ui/motion'
 import { resolveInteraction, startOption, useKeyedSelection, useNarration, type Aim, type LogEntry } from '@deal-city/table-ui/play';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MatchSeat, SendResult } from '../match/types';
-import { TEXT } from '../text';
+import { WORDS } from '@deal-city/table-ui/words';
+import { useBack } from '../back';
+import { dueHint, HINT_IDS, type HintId } from '../hints';
+import { TEXT } from '../words';
 import { groupTargets } from './aim';
 import { Hand } from './Hand';
+import { HintBubble } from './HintBubble';
 import { DragGhost, phoneDrop, phoneZones, useHandDrag } from './hand-drag';
 import { useScreen } from './measure';
 import { MyGroups } from './MyGroups';
@@ -26,11 +30,14 @@ import { SideColumn } from './SideColumn';
 import { tableSizes } from './sizes';
 import './table.css';
 
-interface Props {
+export interface PhoneTableProps {
   seats: readonly MatchSeat[];
   log: readonly LogEntry[];
   onSend(intent: Intent): Promise<SendResult>;
-  onNewGame(bots: 1 | 2): void;
+  /** Hints for a first game; without them none are shown. */
+  hints?: { seen: readonly HintId[]; onSeen(ids: readonly HintId[]): void };
+  onAgain(): void;
+  onHome(): void;
 }
 
 /** What I opened. Its contents always come from the current view, so an open sheet never offers a stale move. */
@@ -43,7 +50,7 @@ type Open =
   | { sheet: 'endTurn' };
 
 /** The whole table on one landscape phone screen. */
-export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
+export function PhoneTable({ seats, log, onSend, hints, onAgain, onHome }: PhoneTableProps) {
   // The stage shows each move as it arrives and plays its scenes over it.
   const stage = useStage();
   const game = useStaged((s) => s.game)!;
@@ -51,7 +58,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
   const busy = useStaged((s) => s.busy);
   const pulse = useStageEffect('turn') !== null;
   useLayoutEffect(() => stage.committed(game));
-  const screen = useScreen();
+  const [room, screen] = useScreen();
   const sizes = tableSizes(screen.width, screen.height);
   const legal = useMemo(() => legalIntentsForView(view), [view]);
   const names = useMemo(() => Object.fromEntries(seats.map((s) => [s.playerId, s.name])), [seats]);
@@ -63,6 +70,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
   const [aimed, setAimed] = useState<{ version: number; aim: Aim } | null>(null);
   const aim = aimed?.version === view.version ? aimed.aim : null;
   const [refused, setRefused] = useState(-1);
+  const [leaving, setLeaving] = useState(false);
   const sentAt = useRef(-1);
   const discardKey = role?.kind === 'discard' ? `discard:${view.turn.playerId}` : '';
   const [discards, setDiscards] = useKeyedSelection(discardKey, () => []);
@@ -79,6 +87,9 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     // One move per table: a second tap in the same instant was meant for the table before it.
     if (sentAt.current === view.version || stage.getState().busy) return;
     sentAt.current = view.version;
+    // Playing on puts a hint away like "Got it" does, also the one left behind the sheet.
+    const read = [due, tableHint].filter((id) => id !== null);
+    if (read.length > 0) hints?.onSeen(read);
     setOpen(null);
     setAimed(null);
     void onSend(intent).then((result) => {
@@ -92,7 +103,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     setAimed({ version: view.version, aim: { prompt, card, choices: new Map(choices) } });
   };
   const drag = useHandDrag({
-    enabled: !aim && !open && !busy,
+    enabled: !aim && !open && !busy && !leaving,
     version: view.version,
     zonesFor: (card) => phoneZones(legal, card, view),
     onDrop: (card, zone) => {
@@ -121,6 +132,10 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
         }),
     },
   });
+
+  useBack(() => (view.winner ? onHome() : setLeaving(true)));
+  useBack(() => setAimed(null), aim !== null);
+  useBack(drag.cancel, drag.state !== null);
 
   const seatOf = (id: string) => seats.find((s) => s.playerId === id)!;
   const me = view.players.find((p) => p.id === view.me)!;
@@ -152,7 +167,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
       );
     }
     if (owner.id === view.me) return <MoveSheet key={view.version} group={group} groups={owner.groups} legal={legal} onSend={send} onClose={close} />;
-    return <CardsSheet label={TEXT.groupName(TEXT.whose(name(owner.id)), group.color)} cards={cardsOf(group)} onClose={close} />;
+    return <CardsSheet label={TEXT.groupName(TEXT.whose(name(owner.id)), WORDS.colors[group.color].name)} cards={cardsOf(group)} onClose={close} />;
   };
 
   // What I must answer, and the winner, wait for the cards to land; once shown they stay, whoever moves.
@@ -161,6 +176,15 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
   if (!busy && shown !== asked) setShown(asked);
   const held = asked !== '' && shown !== asked;
 
+  const paying = !held && !view.winner && role?.kind === 'pay';
+  const opened = !held && !view.winner && (!role || role.kind === 'discard') && open?.sheet === 'card' ? playOptions(legal, open.card) : null;
+  const kinds = opened?.map((o) => o.kind) ?? [];
+  const over = paying ? 'pay' : opened ? 'card' : open || aim || leaving || asked ? 'other' : 'none';
+  const seen = hints?.seen ?? HINT_IDS;
+  const due = dueHint({ myTurn, busy, sheet: over, canBankOrPlay: kinds.includes('bank') && kinds.length > 1 }, seen);
+  const tableHint = dueHint({ myTurn, busy: false, sheet: 'none', canBankOrPlay: false }, seen);
+  const hint = due && <HintBubble id={due} onSeen={() => hints?.onSeen([due])} onSkip={() => hints?.onSeen(HINT_IDS)} />;
+
   let sheet: ReactNode = null;
   if (held) {
     sheet = null;
@@ -168,11 +192,11 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     sheet = (
       <WinSheet
         view={view} winner={view.winner} name={name} avatar={seatOf(view.winner).avatar}
-        onAgain={() => onNewGame(seats.length === 3 ? 2 : 1)}
+        onAgain={onAgain} onHome={onHome}
       />
     );
   } else if (role?.kind === 'pay') {
-    sheet = <PaySheet key="pay" view={view} amount={role.amount} name={name} onSend={send} />;
+    sheet = <PaySheet key="pay" view={view} amount={role.amount} name={name} hint={hint} onSend={send} />;
   } else if (role?.kind === 'respond' || role?.kind === 'counter') {
     // A new answer is a new sheet, so a tap meant for the last one cannot land on it.
     sheet = <ActionSheet key={view.version} view={view} legal={legal} name={name} cancelledBy={role.kind === 'counter' ? role.targets : []} onSend={send} />;
@@ -183,7 +207,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
       <PlaySheet
         key={`${open.card}:${view.version}`} card={open.card} options={options} view={view} name={name}
         initialOpen={drop && options.length === 1 ? options[0]!.kind : null}
-        onClose={close} send={send} aimAt={aimAt(open.card)}
+        hint={hint} onClose={close} send={send} aimAt={aimAt(open.card)}
       />
     );
   } else if (open?.sheet === 'group') {
@@ -194,7 +218,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     const cards = [...(player.id === view.me ? [] : player.groups.flatMap(cardsOf)), ...player.bank.map((id) => ({ id }))];
     sheet = <CardsSheet label={label} note={cards.length === 0 ? TEXT.nothingHere : undefined} cards={cards} onClose={close} />;
   } else if (open?.sheet === 'menu') {
-    sheet = <MenuSheet onNewGame={onNewGame} onClose={close} />;
+    sheet = <MenuSheet onHome={onHome} onClose={close} />;
   } else if (open?.sheet === 'endTurn' && myTurn) {
     sheet = (
       <Sheet label={TEXT.endTurn} onClose={close} className="menu-sheet">
@@ -214,7 +238,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     '--k': sizes.scale, '--hand': `${sizes.hand}px`, '--mine': `${sizes.mine}px`, '--theirs': `${sizes.theirs}px`,
   } as CSSProperties;
   return (
-    <main className={aim ? 'phone-table is-aiming' : 'phone-table'} style={vars}>
+    <main ref={room} className={aim ? 'phone-table is-aiming' : 'phone-table'} style={vars}>
       <header className="top">
         <button type="button" className="menu" aria-label={TEXT.menu} onClick={() => setOpen({ sheet: 'menu' })}>
           <i aria-hidden="true" />
@@ -253,7 +277,19 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
           </button>
         </div>
       )}
+      {over === 'none' && hint}
       {sheet}
+      {leaving && (
+        <Sheet label={TEXT.screens.home} onClose={() => setLeaving(false)} className="menu-sheet">
+          <p className="sheet-title">{TEXT.screens.leaveAsk}</p>
+          <button type="button" className="choice primary" onClick={() => setLeaving(false)}>
+            {TEXT.keepPlaying}
+          </button>
+          <button type="button" className="choice" onClick={onHome}>
+            {TEXT.screens.home}
+          </button>
+        </Sheet>
+      )}
     </main>
   );
 }

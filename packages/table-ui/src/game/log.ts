@@ -1,11 +1,10 @@
-import { ACTIONS, COLORS, getCard, totalValue, type GameEvent } from '@deal-city/engine';
+import { getCard, totalValue, type GameEvent } from '@deal-city/engine';
+import { WORDS, colorNames, propertyName } from '../words';
+
+export { plural } from '../words/en';
 
 /** Maps a player id to a display name. */
 export type Names = (playerId: string) => string;
-
-export function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`;
-}
 
 /** Short name of a card for sentences ("Crimson Plaza", "a Pink/Orange wildcard", "5M"). */
 export function cardName(id: string): string {
@@ -14,13 +13,13 @@ export function cardName(id: string): string {
     case 'money':
       return `${card.value}M`;
     case 'property':
-      return card.name;
+      return propertyName(id);
     case 'wild':
-      return card.any ? 'a multicolor wildcard' : `a ${card.colors.map((c) => COLORS[c].name).join('/')} wildcard`;
+      return WORDS.card.wildName(card.any ? null : colorNames(card.colors));
     case 'rent':
-      return card.any ? 'Wild Rent' : `${card.colors.map((c) => COLORS[c].name).join('/')} Rent`;
+      return WORDS.card.rentName(card.any ? null : colorNames(card.colors));
     case 'action':
-      return ACTIONS[card.action].name;
+      return WORDS.actions[card.action].name;
   }
 }
 
@@ -29,49 +28,48 @@ function playedText(e: Extract<GameEvent, { type: 'played' }>, name: Names): str
   const card = getCard(e.card);
   switch (e.as) {
     case 'bank':
-      return card.type === 'money' ? `${who} banked ${card.value}M` : `${who} banked ${cardName(e.card)} as ${card.value}M`;
+      return card.type === 'money' ? WORDS.log.bankedMoney(who, card.value) : WORDS.log.bankedCard(who, cardName(e.card), card.value);
     case 'building':
-      return `${who} built a ${cardName(e.card)}`;
+      return WORDS.log.built(who, cardName(e.card));
     case 'property':
     case 'action':
-      return `${who} played ${cardName(e.card)}`;
+      return WORDS.log.played(who, cardName(e.card));
   }
 }
 
 /** One log line per event, or null for events not worth a line. */
 export function describeEvent(e: GameEvent, name: Names): string | null {
+  const log = WORDS.log;
   switch (e.type) {
     case 'turnStarted':
-      return `${name(e.playerId)}'s turn`;
+      return log.turn(name(e.playerId));
     case 'drew':
-      return `${name(e.playerId)} drew ${plural(e.count, 'card')}`;
+      return log.drew(name(e.playerId), e.count);
     case 'deckReshuffled':
-      return 'The discard pile was shuffled into a new deck';
+      return log.reshuffled;
     case 'played':
       return playedText(e, name);
     case 'moved':
-      return `${name(e.playerId)} moved ${cardName(e.card)} to ${COLORS[e.color].name}`;
+      return log.moved(name(e.playerId), cardName(e.card), WORDS.colors[e.color].name);
     case 'justSayNo':
-      return `${name(e.playerId)} said Just Say No to ${name(e.against)}`;
+      return log.justSayNo(name(e.playerId), name(e.against));
     case 'accepted':
       return null;
     case 'actionCancelled':
-      return `The action against ${name(e.playerId)} was cancelled`;
+      return log.cancelled(name(e.playerId));
     case 'paid':
-      return e.cards.length
-        ? `${name(e.from)} paid ${name(e.to)} ${totalValue(e.cards)}M`
-        : `${name(e.from)} had nothing to pay ${name(e.to)}`;
+      return e.cards.length ? log.paid(name(e.from), name(e.to), totalValue(e.cards)) : log.paidNothing(name(e.from), name(e.to));
     case 'stolen':
-      return `${name(e.to)} took ${e.cards.map(cardName).join(', ')} from ${name(e.from)}`;
+      return log.stole(name(e.to), e.cards.map(cardName).join(', '), name(e.from));
     case 'swapped':
-      return `${name(e.a)} swapped ${cardName(e.cardA)} for ${name(e.b)}'s ${cardName(e.cardB)}`;
+      return log.swapped(name(e.a), cardName(e.cardA), name(e.b), cardName(e.cardB));
     case 'buildingsToBank':
-      return `${name(e.playerId)}'s buildings went to their bank`;
+      return log.buildingsToBank(name(e.playerId));
     case 'discarded':
-      return `${name(e.playerId)} discarded ${plural(e.cards.length, 'card')}`;
+      return log.discarded(name(e.playerId), e.cards.length);
     case 'playerRemoved':
-      return `${name(e.playerId)} left the game`;
+      return log.left(name(e.playerId));
     case 'gameOver':
-      return `${name(e.winner)} wins!`;
+      return log.gameOver(name(e.winner));
   }
 }

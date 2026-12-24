@@ -9,7 +9,12 @@
   /* The wooden table, zoomed until its felt fills the screen. */
   background: #0b2147 url('/table.jpg') center 44% / 150% auto no-repeat;
   color: #fff;
+  /* A pinch must not zoom the page; rows that scroll say so themselves. */
+  touch-action: none;
 }
+.tiles, .is-scrolling, .moves { touch-action: pan-x; }
+.card-row { touch-action: pan-x pan-y; }
+.choices { touch-action: pan-y; }
 .phone-table .card { display: block; width: 100%; height: auto; }
 .phone-table .empty { margin: auto 0; color: rgb(255 255 255 / 0.65); font-size: 13px; }
 
@@ -164,14 +169,22 @@ fieldset { min-width: 0; margin: 0; border: 0; }
 .shown-card > button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--gold); }
 .shown-card > button[aria-pressed='false'] .card { filter: brightness(0.55); }
 
-.start { display: grid; grid-template: none; place-content: center; gap: 24px; text-align: center; }
-.start h1 { margin: 0; font-size: 56px; font-weight: 800; }
-.start-buttons { display: flex; gap: 16px; }
-.start-buttons .choice { min-width: 180px; }
-
 /* The table needs width: held upright, the phone only asks to be turned. */
 .turn-phone { display: none; }
 @media (orientation: portrait) {
   .phone-table { display: none; }
   .turn-phone { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: 22px; font-weight: 700; color: #fff; }
 }
+
+/* ---------- Hints ---------- */
+.hint { padding: 10px 14px; border-radius: 14px; background: #fbf7ee; color: var(--ink); box-shadow: 0 0 0 3px #58d3ee, 0 6px 20px rgb(0 0 0 / 0.4); }
+.hint p { margin: 0 0 8px; font-size: 15px; font-weight: 600; line-height: 1.3; }
+.hint div { display: flex; gap: 8px; }
+.hint .option { background: var(--gold); }
+.hint .skip { background: none; border-color: transparent; }
+/* Out of the flow and growing upward: it must not push the hand off the screen. */
+.phone-table > .hint { grid-area: mine; position: absolute; z-index: 4; inset: auto 0 4px; width: fit-content; max-width: 440px; margin-inline: auto; }
+.choices .hint { flex: none; }
+.cards-sheet > .hint { flex: none; display: flex; align-items: center; gap: 14px; }
+.cards-sheet > .hint p { margin: 0; }
+.cards-sheet:has(> .hint) { --other-rows: 256px; }

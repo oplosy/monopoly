@@ -32,7 +32,6 @@ type Loose<T> = { [K in keyof T]?: unknown };
 const isRecord = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 const isCount = (x: unknown): x is number => Number.isInteger(x) && (x as number) >= 0;
 const isText = (x: unknown): x is string => typeof x === 'string' && x !== '';
-const isOptionalText = (x: unknown): boolean => x === undefined || isText(x);
 const isListOf = <T>(x: unknown, check: (item: unknown) => item is T): x is T[] => Array.isArray(x) && x.every(check);
 const isCard = (x: unknown): x is string => typeof x === 'string' && CARD_BY_ID.has(x);
 const isUnique = (items: readonly unknown[]): boolean => new Set(items).size === items.length;
@@ -63,7 +62,8 @@ function isState(x: unknown): x is GameState {
   const { turn, pending, rngState } = s;
   if (!isRecord(turn) || !ids.includes(turn.playerId as string) || !isCount(turn.playsLeft) || !PHASES.includes(turn.phase as string)) return false;
   if ((turn.phase === 'awaitingResponses') !== (pending !== null)) return false;
-  if (pending !== null && !isPending(pending, ids)) return false;
+  const groupIds = s.players.flatMap((p) => p.groups.map((g) => g.id));
+  if (pending !== null && !isPending(pending, ids, groupIds)) return false;
   if (!isRecord(rngState) || !isListOf(rngState.key, isCount) || rngState.key.length !== 8 || !isCount(rngState.counter)) return false;
   return hasSoundCards(s as GameState);
 }
@@ -91,17 +91,19 @@ function isBuilding(x: unknown, kind: 'house' | 'hotel'): boolean {
   return card?.type === 'action' && card.action === kind;
 }
 
-function isPending(x: unknown, ids: readonly string[]): x is Pending {
+function isPending(x: unknown, ids: readonly string[], groupIds: readonly string[]): x is Pending {
   if (!isRecord(x)) return false;
   const p: Loose<Pending> = x;
   return (
     KINDS.includes(p.kind as string) &&
     ids.includes(p.actorId as string) &&
     isListOf(p.cardIds, isCard) &&
+    p.cardIds.length > 0 &&
     isCount(p.amount) &&
-    [p.targetCard, p.myCard, p.targetGroup].every(isOptionalText) &&
+    [p.targetCard, p.myCard].every((id) => id === undefined || isCard(id)) &&
+    (p.targetGroup === undefined || groupIds.includes(p.targetGroup as string)) &&
     Array.isArray(p.targets) &&
-    p.targets.every((t) => isRecord(t) && ids.includes(t.playerId as string) && STAGES.includes(t.stage as string) && isCount(t.jsnCount))
+    p.targets.every((t) => isRecord(t) && t.playerId !== p.actorId && ids.includes(t.playerId as string) && STAGES.includes(t.stage as string) && isCount(t.jsnCount))
   );
 }
 

@@ -1,6 +1,6 @@
 import type { PropertyGroup } from '@deal-city/engine';
 import type { Aim } from '@deal-city/table-ui/play';
-import { TEXT } from '../text';
+import { TEXT } from '../words';
 import { groupTargets } from './aim';
 import { GroupTile } from './GroupTile';
 import { zoneClass, type DragState } from './hand-drag';

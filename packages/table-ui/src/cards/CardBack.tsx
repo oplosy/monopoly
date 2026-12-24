@@ -1,5 +1,6 @@
 import { CardSvg, H, W, useSvgId } from './parts';
 import { FONT_DISPLAY, PAPER } from './theme';
+import { WORDS } from '../words';
 
 const NIGHT = '#16213E';
 const SKYLINE = '#22325C';
@@ -8,7 +9,7 @@ const GOLD = '#F2C81F';
 export function CardBack({ className }: { className?: string }) {
   const patternId = useSvgId('skyline');
   return (
-    <CardSvg label="Card back" className={className}>
+    <CardSvg label={WORDS.card.back} className={className}>
       <defs>
         <pattern id={patternId} width={50} height={44} patternUnits="userSpaceOnUse">
           <rect x={2} y={18} width={9} height={26} fill={SKYLINE} />

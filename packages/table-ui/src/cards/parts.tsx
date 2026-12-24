@@ -2,6 +2,7 @@ import { useId, type ReactNode, type SVGProps } from 'react';
 import { COLORS, type CardDef, type Color } from '@deal-city/engine';
 import { RULE_WRAP, TITLE_WRAP, round2, wrapLines } from './text';
 import { FONT_DISPLAY, FONT_NUM, FONT_TITLE, INK, MUTED, PAPER, mixHex } from './theme';
+import { WORDS, upper } from '../words';
 
 export const W = 250;
 export const H = 350;
@@ -115,7 +116,7 @@ export function RentLadder({ color, x, y, width, rowHeight, fontSize = 15 }: { c
             {full && <rect x={x - 8} y={ry - rowHeight / 2 + 2} width={width + 16} height={rowHeight - 4} rx={6} fill={info.hex} opacity={0.2} />}
             <CardPips count={i + 1} x={x} y={ry} fill={info.hex} />
             <text x={x + 44} y={ry} dominantBaseline="central" fontFamily={FONT_DISPLAY} fontSize={fontSize - 3} fill={full ? INK : MUTED} letterSpacing={full ? 1 : 0}>
-              {full ? 'FULL SET' : `${i + 1} card${i ? 's' : ''}`}
+              {full ? WORDS.card.fullSet : WORDS.card.cards(i + 1)}
             </text>
             <text x={x + width} y={ry} textAnchor="end" dominantBaseline="central" fontFamily={FONT_NUM} fontWeight={700} fontSize={fontSize} fill={INK}>
               {`${amount}M`}
@@ -154,7 +155,7 @@ export function PlayCard({
   children: ReactNode;
 }) {
   const gradientId = useSvgId('play-fill');
-  const title = wrapLines(name.toUpperCase(), TITLE_WRAP);
+  const title = wrapLines(upper(name), TITLE_WRAP);
   const two = title.length > 1;
   const rules = wrapLines(rule, RULE_WRAP);
   const panelMid = PANEL.y + PANEL.height / 2;

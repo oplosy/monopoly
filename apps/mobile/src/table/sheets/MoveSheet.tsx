@@ -2,7 +2,8 @@ import { getCard, type Intent, type PropertyGroup } from '@deal-city/engine';
 import { moveOptions } from '@deal-city/table-ui/game';
 import { useStaged } from '@deal-city/table-ui/motion';
 import { useState } from 'react';
-import { TEXT } from '../../text';
+import { WORDS } from '@deal-city/table-ui/words';
+import { TEXT } from '../../words';
 import { cardsOf, CardsSheet } from './CardsSheet';
 
 interface Props {
@@ -21,7 +22,7 @@ export function MoveSheet({ group, groups, legal, onSend, onClose }: Props) {
   const moves = picked ? moveOptions(legal, picked, groups) : [];
   const cards = cardsOf(group).map((c) => (movable.includes(c.id) ? { ...c, picked: c.id === picked, onPick: () => setPicked(c.id) } : c));
   return (
-    <CardsSheet label={TEXT.groupName(TEXT.your, group.color)} note={moves.length > 0 ? TEXT.freeMoves : undefined} cards={cards} onClose={onClose}>
+    <CardsSheet label={TEXT.groupName(TEXT.your, WORDS.colors[group.color].name)} note={moves.length > 0 ? TEXT.freeMoves : undefined} cards={cards} onClose={onClose}>
       {moves.length > 0 && (
         <fieldset className="moves" disabled={busy}>
           {moves.map((m) => (

@@ -1,7 +1,7 @@
 import type { GameView, Intent, IntentOf } from '@deal-city/engine';
 import { CardFace } from '@deal-city/table-ui/cards';
-import { ACTION_TITLES, describeAction, type Names } from '@deal-city/table-ui/game';
-import { TEXT } from '../../text';
+import { actionTitle, describeAction, type Names } from '@deal-city/table-ui/game';
+import { TEXT } from '../../words';
 import { Sheet } from './Sheet';
 
 interface Props {
@@ -23,7 +23,7 @@ export function ActionSheet({ view, legal, name, cancelledBy, onSend }: Props) {
   const mine = <T extends { targetPlayer?: string }>(i: T) => against === undefined || i.targetPlayer === against;
   const no = legal.filter(isNo).find(mine);
   const yes = legal.filter(isYes).find(mine);
-  const sentence = against === undefined ? describeAction(view, name) : TEXT.saidNo(name(against), ACTION_TITLES[pending.kind]);
+  const sentence = against === undefined ? describeAction(view, name) : TEXT.saidNo(name(against), actionTitle(pending.kind));
   return (
     <Sheet label={sentence} className="play-sheet">
       <CardFace id={pending.targetCard ?? pending.cardIds[0]!} className="card big-card" />

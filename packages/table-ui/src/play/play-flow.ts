@@ -1,5 +1,6 @@
 import type { Intent, IntentOf } from '@deal-city/engine';
 import type { PlayOption } from '../game/choices';
+import { WORDS } from '../words';
 import { targetKey } from './interaction';
 
 export interface FlowActions {
@@ -25,30 +26,30 @@ export function startOption(option: PlayOption, act: FlowActions): boolean {
     case 'rent':
       return false;
     case 'debtCollector':
-      act.aimAt('Pick a player to pay you 5M', all<'playDebtCollector'>(option).map((i) => choice(targetKey('player', i.target), () => act.send(i))));
+      act.aimAt(WORDS.play.pickPayer, all<'playDebtCollector'>(option).map((i) => choice(targetKey('player', i.target), () => act.send(i))));
       return true;
     case 'slyDeal':
-      act.aimAt('Pick a property to steal', all<'playSlyDeal'>(option).map((i) => choice(targetKey('card', i.targetCard), () => act.send(i))));
+      act.aimAt(WORDS.play.pickSteal, all<'playSlyDeal'>(option).map((i) => choice(targetKey('card', i.targetCard), () => act.send(i))));
       return true;
     case 'dealBreaker':
-      act.aimAt('Pick a complete set to take', all<'playDealBreaker'>(option).map((i) => choice(targetKey('group', i.targetGroup), () => act.send(i))));
+      act.aimAt(WORDS.play.pickSet, all<'playDealBreaker'>(option).map((i) => choice(targetKey('group', i.targetGroup), () => act.send(i))));
       return true;
     case 'house':
     case 'hotel': {
       const intents = all<'playHouse' | 'playHotel'>(option);
       if (intents.length === 1) act.send(first);
-      else act.aimAt('Pick a complete set to build on', intents.map((i) => choice(targetKey('group', i.group), () => act.send(i))));
+      else act.aimAt(WORDS.play.pickBuild, intents.map((i) => choice(targetKey('group', i.group), () => act.send(i))));
       return true;
     }
     case 'forcedDeal': {
       const intents = all<'playForcedDeal'>(option);
       const mine = [...new Set(intents.map((i) => i.myCard))];
       act.aimAt(
-        'Pick one of your properties to give away',
+        WORDS.play.pickGive,
         mine.map((my) =>
           choice(targetKey('card', my), () =>
             act.aimAt(
-              'Now pick the property you want',
+              WORDS.play.pickTake,
               intents.filter((i) => i.myCard === my).map((i) => choice(targetKey('card', i.targetCard), () => act.send(i))),
             ),
           ),
