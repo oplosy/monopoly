@@ -48,6 +48,16 @@ android {
     }
 }
 
+// A check build lets a computer look inside the app. Its settings stay on disk, so a store bundle must not pick them up.
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        def forStore = gradle.taskGraph.allTasks.any { it.name == 'bundleRelease' }
+        if (forStore && file('src/main/assets/capacitor.config.json').text =~ /"webContentsDebuggingEnabled"\s*:\s*true/) {
+            throw new GradleException('This is a check build. Unset CHECK_BUILD and run `pnpm --filter @deal-city/mobile release`.')
+        }
+    }
+}
+
 tasks.matching { it.name == 'bundleRelease' }.configureEach {
     doLast {
         logger.quiet(uploadKeyFile.exists() ? 'The bundle is signed with the upload key.' : "The bundle is NOT signed: ${uploadKeyFile} does not exist.")
