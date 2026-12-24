@@ -10,6 +10,7 @@ COPY packages/protocol/package.json packages/protocol/
 COPY packages/bot/package.json packages/bot/
 COPY packages/table-ui/package.json packages/table-ui/
 COPY apps/server/package.json apps/server/
+COPY apps/mobile/package.json apps/mobile/
 COPY apps/web/package.json apps/web/
 COPY apps/e2e/package.json apps/e2e/
 
