@@ -54,13 +54,13 @@
 **Interfaces:**
 - Produces: the entry points `@deal-city/table-ui/{cards,avatars,motion,audio,game}` and `@deal-city/table-ui/motion/motion.css`. Every export keeps its current name.
 
-- [ ] **Step 1: Create the package.** Name `@deal-city/table-ui`, private, `"type": "module"`, `"sideEffects": ["**/*.css"]`, a `typecheck` script (`tsc --noEmit`). Dependencies use the exact ranges in `apps/web/package.json`: engine, protocol, `react`, `canvas-confetti`; dev: `vite`, `typescript`, `@types/react`, `@types/canvas-confetti`. The tsconfig copies `compilerOptions` from `apps/web/tsconfig.app.json`, without `tsBuildInfoFile`. `exports` maps the five folders to their `index.ts`, plus `motion.css`.
-- [ ] **Step 2: Move the files** with `git mv`, so history follows. Each `index.ts` is `export *` over its folder's modules. Inside the package, keep relative imports to individual files, never through an index.
-- [ ] **Step 3: Update web.** Add the workspace dependency. App code imports from the five entry points. Tests stay in `apps/web/test`. A `vi.mock` must name the real file (for example `../../../packages/table-ui/src/motion/confetti`), because mocking an index does not affect the package's own relative imports.
-- [ ] **Step 4: Update the checks that scan paths,** so they do not silently cover less: `motion-css.test.ts` must also walk `packages/table-ui/src`; `controls-css.test.ts` reads `motion.css` from there; the ESLint protocol rule gains `packages/table-ui/src/**/*.{ts,tsx}`.
-- [ ] **Step 5: Update the Dockerfile:** add `COPY packages/table-ui/package.json packages/table-ui/` to the manifest block. Docker is not started here, so state in the PR that the image was not built.
-- [ ] **Step 6: Verify.** Run `pnpm install`, then `git diff pnpm-lock.yaml`: only workspace entries, no new package versions. Run the full gate. Expected: the same test counts as the baseline, all passing.
-- [ ] **Step 7: Commit** `refactor: move shared table code to table-ui`
+- [x] **Step 1: Create the package.** Name `@deal-city/table-ui`, private, `"type": "module"`, `"sideEffects": ["**/*.css"]`, a `typecheck` script (`tsc --noEmit`). Dependencies use the exact ranges in `apps/web/package.json`: engine, protocol, `react`, `canvas-confetti`; dev: `vite`, `typescript`, `@types/react`, `@types/canvas-confetti`. The tsconfig copies `compilerOptions` from `apps/web/tsconfig.app.json`, without `tsBuildInfoFile`. `exports` maps the five folders to their `index.ts`, plus `motion.css`.
+- [x] **Step 2: Move the files** with `git mv`, so history follows. Each `index.ts` is `export *` over its folder's modules. Inside the package, keep relative imports to individual files, never through an index.
+- [x] **Step 3: Update web.** Add the workspace dependency. App code imports from the five entry points. Tests stay in `apps/web/test`. A `vi.mock` must name the real file (for example `../../../packages/table-ui/src/motion/confetti`), because mocking an index does not affect the package's own relative imports.
+- [x] **Step 4: Update the checks that scan paths,** so they do not silently cover less: `motion-css.test.ts` must also walk `packages/table-ui/src`; `controls-css.test.ts` reads `motion.css` from there; the ESLint protocol rule gains `packages/table-ui/src/**/*.{ts,tsx}`.
+- [x] **Step 5: Update the Dockerfile:** add `COPY packages/table-ui/package.json packages/table-ui/` to the manifest block. Docker is not started here, so state in the PR that the image was not built.
+- [x] **Step 6: Verify.** Run `pnpm install`, then `git diff pnpm-lock.yaml`: only workspace entries, no new package versions. Run the full gate. Expected: the same test counts as the baseline, all passing.
+- [x] **Step 7: Commit** `refactor: move shared table code to table-ui`
 
 ### Task 2: Share the random player
 
@@ -70,9 +70,9 @@
 **Interfaces:**
 - Produces: `randomIntent(s: GameState, playerId: string, rng: RngState): [Intent, RngState]` from `@deal-city/engine/testing`. It throws when no candidate is legal.
 
-- [ ] **Step 1: Move the logic** (the `TIER` table, the shuffle, the 10% coin for `moveProperty`, and the first intent `applyIntent` accepts) out of the first fuzz test, keeping the order of random draws. The fuzz test calls it.
-- [ ] **Step 2: Verify** `pnpm --filter @deal-city/engine test`. Expected: PASS, with the 0.9 finish-rate assertion unchanged.
-- [ ] **Step 3: Commit** `test(engine): share the random player`
+- [x] **Step 1: Move the logic** (the `TIER` table, the shuffle, the 10% coin for `moveProperty`, and the first intent `applyIntent` accepts) out of the first fuzz test, keeping the order of random draws. The fuzz test calls it.
+- [x] **Step 2: Verify** `pnpm --filter @deal-city/engine test`. Expected: PASS, with the 0.9 finish-rate assertion unchanged.
+- [x] **Step 3: Commit** `test(engine): share the random player`
 
 ### Task 3: The bot
 
@@ -108,7 +108,7 @@ When my hand is over 7 cards, every card play gets +4. For steals, compute both 
 
 **Answering.** Use the cancel card when the action would make the actor win, takes a complete set, costs at least 12 position value, or demands at least 5M that I can pay; otherwise accept. As the actor facing a cancel, answer with my own cancel card under the same limits applied to my gain. Pay with `autoPayment`. Discard the lowest: money by value; property by the position it would add; `dealBreaker` and `justSayNo` last.
 
-- [ ] **Step 1: Write failing tests** in `choose.test.ts`. Each builds a state with `makeState`, passes `viewFor(state, 'me')`, and asserts the intent:
+- [x] **Step 1: Write failing tests** in `choose.test.ts`. Each builds a state with `makeState`, passes `viewFor(state, 'me')`, and asserts the intent:
   - `plays the property that completes the third set`, although a large rent is available
   - `wins with set theft when it brings the third set`
   - `steals from the player with two complete sets, not the one with none`
@@ -119,12 +119,12 @@ When my hand is over 7 cards, every card play gets +4. For steals, compute both 
   - `keeps the cancel card when discarding`
   - `ends the turn when nothing helps`
   - `decides the same whatever the hidden cards are`: two states that differ only in the opponent's hand and deck order give the same intent
-- [ ] **Step 2: Run** `pnpm --filter @deal-city/bot test`. Expected: FAIL, `chooseIntent` is missing.
-- [ ] **Step 3: Implement** `value.ts` and `choose.ts` from the rules above.
-- [ ] **Step 4: Run the same command.** Expected: PASS.
-- [ ] **Step 5: Write `quality.test.ts`.** 400 two-player games and 400 three-player games, seeds 1 to 400, the bot's seat rotating with the seed, the others using `randomIntent`, at most 3000 steps a game. Assert that every bot intent is accepted by `applyIntent`, every game has a winner, and the win rates are `>= 0.8` and `>= 0.6`. Print both rates. If the test takes longer than a minute, make the bot faster; do not cut the games.
-- [ ] **Step 6: Run it.** Expected: PASS. If a rate falls short, look at lost games and correct the rule at fault. Record any changed number as a ruling. Never lower the bar without asking the user.
-- [ ] **Step 7: Commit** `feat(bot): add a rule-based computer player`
+- [x] **Step 2: Run** `pnpm --filter @deal-city/bot test`. Expected: FAIL, `chooseIntent` is missing.
+- [x] **Step 3: Implement** `value.ts` and `choose.ts` from the rules above.
+- [x] **Step 4: Run the same command.** Expected: PASS.
+- [x] **Step 5: Write `quality.test.ts`.** 400 two-player games and 400 three-player games, seeds 1 to 400, the bot's seat rotating with the seed, the others using `randomIntent`, at most 3000 steps a game. Assert that every bot intent is accepted by `applyIntent`, every game has a winner, and the win rates are `>= 0.8` and `>= 0.6`. Print both rates. If the test takes longer than a minute, make the bot faster; do not cut the games.
+- [x] **Step 6: Run it.** Expected: PASS. If a rate falls short, look at lost games and correct the rule at fault. Record any changed number as a ruling. Never lower the bar without asking the user.
+- [x] **Step 7: Commit** `feat(bot): add a rule-based computer player`
 
 ### Task 4: The local match
 
@@ -166,7 +166,7 @@ export function randomSeed(): number[];
 
 Exactly one seat has `bot: false`; otherwise it throws. After each change the match picks one waiting bot, waits for `whenIdle`, then 1000 + 1000 × `random()` ms, then decides from the state at that moment. If the bot throws or its move is refused, the match applies `autoIntent`. Moves are applied synchronously inside `send`, so a second tap meets the new state.
 
-- [ ] **Step 1: Write failing tests** with Vitest fake timers:
+- [x] **Step 1: Write failing tests** with Vitest fake timers:
   - `plays a whole game to a winner`: the human seat uses `randomIntent` on the last saved state; seeds 1 to 20, two and three players
   - `never shows another hand`: no serialized update contains a card id from a bot's hand, except cards named by that update's own events
   - `waits between 1 and 2 seconds and until the screen is idle`
@@ -176,10 +176,10 @@ Exactly one seat has `bot: false`; otherwise it throws. After each change the ma
   - `lets every bot answer a birthday`
   - `goes silent after leave`: no update, no save
   - `falls back to the automatic move when the bot fails` (mock `@deal-city/bot` to throw)
-- [ ] **Step 2: Run** `pnpm --filter @deal-city/mobile test`. Expected: FAIL, the module is missing.
-- [ ] **Step 3: Implement** `types.ts` and `local-match.ts`.
-- [ ] **Step 4: Run the same command.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat(mobile): run a match on the device`
+- [x] **Step 2: Run** `pnpm --filter @deal-city/mobile test`. Expected: FAIL, the module is missing.
+- [x] **Step 3: Implement** `types.ts` and `local-match.ts`.
+- [x] **Step 4: Run the same command.** Expected: PASS.
+- [x] **Step 5: Commit** `feat(mobile): run a match on the device`
 
 ### Task 5: Saves
 
@@ -193,19 +193,19 @@ Exactly one seat has `bot: false`; otherwise it throws. After each change the ma
 
 `parseSave` checks: valid JSON; `format` (a larger number is `newer`); field types throughout; 2 or 3 seats, one of them human, matching the state's players; every one of the 106 card ids exactly once; and `waitingOn(state)` not empty.
 
-- [ ] **Step 1: Write failing tests:**
+- [x] **Step 1: Write failing tests:**
   - `continues from every phase`: from `play`, `awaitingResponses` (stages respond, counter and pay) and `discard`, save, parse, resume and play to a winner
   - `continues a bot's turn after loading`
   - `gives the same draws after loading`: the same intents on the original and the loaded state give equal states
   - `refuses a damaged save`: a truncated string, `null`, `{}`, a missing card, a duplicated card and an unknown phase all give `unreadable` and do not throw
   - `refuses a newer save`: `format: 2` gives `newer`
-- [ ] **Step 2: Run** `pnpm --filter @deal-city/mobile test`. Expected: FAIL.
-- [ ] **Step 3: Implement** `save.ts`.
-- [ ] **Step 4: Run the full gate.** Expected: PASS.
-- [ ] **Step 5: Commit** `feat(mobile): save and resume a match`
+- [x] **Step 2: Run** `pnpm --filter @deal-city/mobile test`. Expected: FAIL.
+- [x] **Step 3: Implement** `save.ts`.
+- [x] **Step 4: Run the full gate.** Expected: PASS.
+- [x] **Step 5: Commit** `feat(mobile): save and resume a match`
 
 ### Task 6: Documents and review
 
-- [ ] **Step 1:** Update `CLAUDE.md` ("The codebase in one breath", and the line saying there is no open work) and `docs/superpowers/README.md` with the three new packages and this plan.
+- [x] **Step 1:** Update `CLAUDE.md` ("The codebase in one breath", and the line saying there is no open work) and `docs/superpowers/README.md` with the three new packages and this plan.
 - [ ] **Step 2:** One fresh reviewer on the most capable model reviews the whole branch. Fix what it confirms, then run the full gate again.
 - [ ] **Step 3: Commit** `docs: describe the mobile core packages`

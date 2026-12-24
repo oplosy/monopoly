@@ -1,6 +1,6 @@
 # Deal City: working rules for agents
 
-These are the project's standing rules. Every session, local or cloud, follows them. All planned work (Plans 1–14 and the follow-ups) is finished and merged, so there is no open work queue. `docs/superpowers/README.md` maps the specs, plans, handoffs and reviews; the handoff notes are a historical record.
+These are the project's standing rules. Every session, local or cloud, follows them. The web game (Plans 1–14 and the follow-ups) is finished and merged. New work goes to the phone app: `docs/superpowers/specs/2026-12-24-mobile-app-design.md`, delivered in four plans. `docs/superpowers/README.md` maps the specs, plans, handoffs and reviews; the handoff notes are a historical record.
 
 ## Talking to the user
 
@@ -43,8 +43,11 @@ These are the project's standing rules. Every session, local or cloud, follows t
 A pnpm monorepo:
 - `packages/engine`: the rules;
 - `packages/protocol`: the socket contract;
+- `packages/table-ui`: cards, avatars, motion, audio and game helpers shared by web and mobile (their tests are in `apps/web/test`);
+- `packages/bot`: the computer player; it sees only a `GameView`;
 - `apps/server`: Fastify and Socket.IO;
-- `apps/web`: React 19 with a Zustand store; the table is a 1920×1080 video stage (`src/scene/`, `src/tabletop/`), with `src/motion/`, `src/audio/`, `src/chat/` and `src/voice/` beside it;
+- `apps/web`: React 19 with a Zustand store; the table is a 1920×1080 video stage (`src/scene/`, `src/tabletop/`), with `src/chat/` and `src/voice/` beside it;
+- `apps/mobile`: the phone app; so far the offline match and its saves (`src/match/`), no screens yet;
 - `apps/e2e`: Playwright, with `channel: 'chrome'` and seed 18 in test mode.
 
 Gates:
