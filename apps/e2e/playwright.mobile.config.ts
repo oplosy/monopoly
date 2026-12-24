@@ -16,6 +16,11 @@ export default defineConfig({
     hasTouch: true,
     isMobile: true,
   },
+  // Frames are measured last and alone: other browsers at work would slow them.
+  projects: [
+    { name: 'table', testIgnore: 'motion.spec.ts' },
+    { name: 'frames', testMatch: 'motion.spec.ts', dependencies: ['table'] },
+  ],
   webServer: {
     command: `pnpm --filter @deal-city/mobile exec vite build --mode scenes && pnpm --filter @deal-city/mobile exec vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}`,

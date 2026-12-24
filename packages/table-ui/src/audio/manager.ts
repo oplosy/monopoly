@@ -20,8 +20,8 @@ export interface AudioDeps {
   now(): number;
   /** Where the sound files are served; defaults to /sounds/. */
   baseUrl?: string;
-  /** Where the ambience recording is served; defaults to /ambience/. */
-  ambienceUrl?: string;
+  /** Where the ambience recording is served; defaults to /ambience/. Null: this app has none. */
+  ambienceUrl?: string | null;
 }
 
 export interface AudioManager {
@@ -124,14 +124,16 @@ export function createAudioManager(deps: AudioDeps): AudioManager {
           master.connect(context.destination);
           for (const stems of Object.values(SAMPLES)) for (const stem of stems ?? []) load(context, stem);
           // The ambience starts once its recording is in, if the table still asks for it.
-          deps
-            .fetchSound(`${deps.ambienceUrl ?? '/ambience/'}${AMBIENCE_STEM}.${deps.format}`)
-            .then((data) => context.decodeAudioData(data))
-            .then((buffer) => {
-              recording = buffer;
-              syncAmbience();
-            })
-            .catch(() => undefined);
+          if (deps.ambienceUrl !== null) {
+            deps
+              .fetchSound(`${deps.ambienceUrl ?? '/ambience/'}${AMBIENCE_STEM}.${deps.format}`)
+              .then((data) => context.decodeAudioData(data))
+              .then((buffer) => {
+                recording = buffer;
+                syncAmbience();
+              })
+              .catch(() => undefined);
+          }
         }
       }
       if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);

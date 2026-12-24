@@ -2,9 +2,10 @@ import { legalIntentsForView, totalValue, type Intent, type PropertyGroup } from
 import {
   cardName, myRole, namesFrom, opponentsInOrder, playBlocker, playOptions,
 } from '@deal-city/table-ui/game';
+import { useStage, useStaged, useStageEffect } from '@deal-city/table-ui/motion';
 import { resolveInteraction, startOption, useKeyedSelection, useNarration, type Aim, type LogEntry } from '@deal-city/table-ui/play';
-import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import type { MatchUpdate, SendResult } from '../match/types';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { MatchSeat, SendResult } from '../match/types';
 import { TEXT } from '../text';
 import { groupTargets } from './aim';
 import { Hand } from './Hand';
@@ -12,6 +13,7 @@ import { DragGhost, phoneDrop, phoneZones, useHandDrag } from './hand-drag';
 import { useScreen } from './measure';
 import { MyGroups } from './MyGroups';
 import { Opponent } from './Opponent';
+import { Spot } from './PhoneStage';
 import { ActionSheet } from './sheets/ActionSheet';
 import { cardsOf, CardsSheet } from './sheets/CardsSheet';
 import { MenuSheet } from './sheets/MenuSheet';
@@ -25,7 +27,7 @@ import { tableSizes } from './sizes';
 import './table.css';
 
 interface Props {
-  update: MatchUpdate;
+  seats: readonly MatchSeat[];
   log: readonly LogEntry[];
   onSend(intent: Intent): Promise<SendResult>;
   onNewGame(bots: 1 | 2): void;
@@ -41,8 +43,14 @@ type Open =
   | { sheet: 'endTurn' };
 
 /** The whole table on one landscape phone screen. */
-export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
-  const { view, seats } = update;
+export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
+  // The stage shows each move as it arrives and plays its scenes over it.
+  const stage = useStage();
+  const game = useStaged((s) => s.game)!;
+  const { view } = game;
+  const busy = useStaged((s) => s.busy);
+  const pulse = useStageEffect('turn') !== null;
+  useLayoutEffect(() => stage.committed(game));
   const screen = useScreen();
   const sizes = tableSizes(screen.width, screen.height);
   const legal = useMemo(() => legalIntentsForView(view), [view]);
@@ -62,7 +70,7 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
   const close = useCallback(() => setOpen(null), []);
   const send = (intent: Intent) => {
     // One move per table: a second tap in the same instant was meant for the table before it.
-    if (sentAt.current === view.version) return;
+    if (sentAt.current === view.version || stage.getState().busy) return;
     sentAt.current = view.version;
     setOpen(null);
     setAimed(null);
@@ -77,7 +85,7 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
     setAimed({ version: view.version, aim: { prompt, card, choices: new Map(choices) } });
   };
   const drag = useHandDrag({
-    enabled: !aim && !open,
+    enabled: !aim && !open && !busy,
     version: view.version,
     zonesFor: (card) => phoneZones(legal, card, view),
     onDrop: (card, zone) => {
@@ -140,8 +148,16 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
     return <CardsSheet label={TEXT.groupName(TEXT.whose(name(owner.id)), group.color)} cards={cardsOf(group)} onClose={close} />;
   };
 
+  // What I must answer, and the winner, wait for the cards to land; once shown they stay, whoever moves.
+  const asked = view.winner ? 'won' : role?.kind === 'pay' ? `pay:${role.pending.cardIds.join()}` : role && role.kind !== 'discard' ? `answer:${view.version}` : '';
+  const [shown, setShown] = useState('');
+  if (!busy && shown !== asked) setShown(asked);
+  const held = asked !== '' && shown !== asked;
+
   let sheet: ReactNode = null;
-  if (view.winner) {
+  if (held) {
+    sheet = null;
+  } else if (view.winner) {
     sheet = (
       <WinSheet
         view={view} winner={view.winner} name={name} avatar={seatOf(view.winner).avatar}
@@ -206,13 +222,20 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
       <p className="narrator" role="status">
         {refused === view.version ? TEXT.refused : (line ?? heading)}
       </p>
-      <MyGroups groups={me.groups} cardW={sizes.mine} aim={aim} drag={drag.state} onGroup={onGroup} />
+      <MyGroups groups={me.groups} cardW={sizes.mine} me={view.me} aim={aim} drag={drag.state} onGroup={onGroup} />
       <Hand cards={view.hand} cardW={sizes.hand} me={view.me} interaction={interaction} drag={drag} />
       {drag.state && <DragGhost drag={drag.state} />}
       <SideColumn
+        me={view.me}
         deckCount={view.deckCount} discard={view.discard} bank={me.bank} myTurn={myTurn} playsLeft={view.turn.playsLeft}
-        drag={drag.state} onBank={() => setOpen({ sheet: 'player', player: view.me })} action={action}
+        drag={drag.state} onBank={() => setOpen({ sheet: 'player', player: view.me })} action={{ ...action, disabled: action.disabled || busy }}
       />
+      <Spot at="center" className="center" />
+      {pulse && (
+        <p className="turn-pulse" aria-hidden="true">
+          {TEXT.yourTurn}
+        </p>
+      )}
       {aim && (
         <div className="aim">
           <p>

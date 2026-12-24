@@ -1,7 +1,10 @@
+import { AudioProvider, browserAudioDeps, createAudioManager } from '@deal-city/table-ui/audio';
 import type { LogEntry } from '@deal-city/table-ui/play';
 import { useEffect, useState } from 'react';
-import { createLocalMatch, randomSeed, type LocalMatch } from './match/local-match';
-import type { MatchSeat, MatchUpdate, SavedMatch } from './match/types';
+import { createLocalMatch, randomSeed, type LocalMatch, type LocalMatchOptions } from './match/local-match';
+import type { MatchSeat, SavedMatch } from './match/types';
+import { createIdleGate, type IdleGate } from './table/idle-gate';
+import { PhoneStage } from './table/PhoneStage';
 import { PhoneTable } from './table/PhoneTable';
 import { NewGameButtons } from './table/sheets/MenuSheet';
 import { TEXT } from './text';
@@ -13,6 +16,14 @@ const SEATS: MatchSeat[] = [
 ];
 const LOG_LIMIT = 60;
 
+interface Playing {
+  /** A new match gets a new table: nothing opened or picked in the last one carries over. */
+  id: number;
+  match: LocalMatch;
+  gate: IdleGate;
+}
+let nextId = 0;
+
 export interface AppProps {
   /** A match to open at once, instead of the start screen. */
   open?: SavedMatch;
@@ -22,26 +33,23 @@ export interface AppProps {
 }
 
 export function App({ open, seed, pace }: AppProps) {
-  const [match, setMatch] = useState<LocalMatch | null>(() => (open ? createLocalMatch({ from: open, pace }) : null));
+  const start = (from: LocalMatchOptions['from']): Playing => {
+    const gate = createIdleGate();
+    return { id: nextId++, gate, match: createLocalMatch({ from, pace, whenIdle: gate.whenIdle }) };
+  };
+  const [playing, setPlaying] = useState<Playing | null>(() => (open ? start(open) : null));
+  const [audio] = useState(() => createAudioManager({ ...browserAudioDeps(), ambienceUrl: null }));
   const newGame = (bots: 1 | 2) => {
-    match?.leave();
+    playing?.match.leave();
     goFullScreen();
-    setMatch(createLocalMatch({ from: { seats: SEATS.slice(0, 1 + bots), seed: seed ?? randomSeed() }, pace }));
+    setPlaying(start({ seats: SEATS.slice(0, 1 + bots), seed: seed ?? randomSeed() }));
   };
   return (
-    <>
+    <AudioProvider manager={audio}>
       <p className="turn-phone">{TEXT.turnPhone}</p>
-      {match ? <MatchTable key={matchKey(match)} match={match} onNewGame={newGame} /> : <Start onNewGame={newGame} />}
-    </>
+      {playing ? <MatchTable key={playing.id} {...playing} onNewGame={newGame} /> : <Start onNewGame={newGame} />}
+    </AudioProvider>
   );
-}
-
-const keys = new WeakMap<LocalMatch, number>();
-let nextKey = 0;
-/** A new match gets a new table: nothing opened or picked in the last one carries over. */
-function matchKey(match: LocalMatch): number {
-  if (!keys.has(match)) keys.set(match, nextKey++);
-  return keys.get(match)!;
 }
 
 function Start({ onNewGame }: { onNewGame(bots: 1 | 2): void }) {
@@ -55,16 +63,16 @@ function Start({ onNewGame }: { onNewGame(bots: 1 | 2): void }) {
   );
 }
 
-function MatchTable({ match, onNewGame }: { match: LocalMatch; onNewGame(bots: 1 | 2): void }) {
-  const [{ update, log }, setShown] = useState<{ update: MatchUpdate; log: LogEntry[] }>(() => ({ update: match.current(), log: [] }));
+function MatchTable({ match, gate, onNewGame }: Playing & { onNewGame(bots: 1 | 2): void }) {
+  const [log, setLog] = useState<LogEntry[]>([]);
   useEffect(
     () =>
-      match.subscribe((next) =>
-        setShown((shown) => {
-          let id = shown.log.at(-1)?.id ?? 0;
+      match.subscribe(({ events }) =>
+        setLog((shown) => {
+          let id = shown.at(-1)?.id ?? 0;
           // Whose turn it is stands on the table itself.
-          const fresh = next.events.filter((e) => e.type !== 'turnStarted').map((event) => ({ id: ++id, event }));
-          return { update: next, log: [...shown.log, ...fresh].slice(-LOG_LIMIT) };
+          const fresh = events.filter((e) => e.type !== 'turnStarted').map((event) => ({ id: ++id, event }));
+          return [...shown, ...fresh].slice(-LOG_LIMIT);
         }),
       ),
     [match],
@@ -74,7 +82,11 @@ function MatchTable({ match, onNewGame }: { match: LocalMatch; onNewGame(bots: 1
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
   }, [match]);
-  return <PhoneTable update={update} log={log} onSend={match.send} onNewGame={onNewGame} />;
+  return (
+    <PhoneStage match={match} gate={gate}>
+      <PhoneTable seats={match.current().seats} log={log} onSend={match.send} onNewGame={onNewGame} />
+    </PhoneStage>
+  );
 }
 
 /** Hides a phone browser's bars and holds it sideways, where the browser lets a page do so. */

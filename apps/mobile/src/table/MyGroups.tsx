@@ -6,18 +6,20 @@ import { GroupTile } from './GroupTile';
 import { zoneClass, type DragState } from './hand-drag';
 import { useWidth } from './measure';
 import { byColor } from './order';
+import { Spot } from './PhoneStage';
 import { rowStep } from './sizes';
 
 interface Props {
   groups: readonly PropertyGroup[];
   cardW: number;
+  me: string;
   aim: Aim | null;
   drag: DragState | null;
   onGroup(group: PropertyGroup): void;
 }
 
 /** My groups in a row: side by side, overlapping when there are many. */
-export function MyGroups({ groups, cardW, aim, drag, onGroup }: Props) {
+export function MyGroups({ groups, cardW, me, aim, drag, onGroup }: Props) {
   const [ref, room] = useWidth<HTMLElement>();
   const { step, scrolls } = rowStep(groups.length, cardW, room, { gap: 6, minStrip: 44 });
   return (
@@ -32,6 +34,7 @@ export function MyGroups({ groups, cardW, aim, drag, onGroup }: Props) {
           onTap={() => onGroup(g)}
         />
       ))}
+      <Spot at={`tableau:${me}`} />
       {groups.length === 0 && <p className="empty">{TEXT.yourEmptyTable}</p>}
     </section>
   );

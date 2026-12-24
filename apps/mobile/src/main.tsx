@@ -1,7 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App, type AppProps } from './App';
+import { applyMotion } from '@deal-city/table-ui/motion';
+import '@deal-city/table-ui/motion/motion.css';
 import './app.css';
+
+// Before the first paint: the styles read the animation switch from <html data-motion>.
+applyMotion();
 
 async function options(): Promise<AppProps> {
   if (import.meta.env.MODE !== 'scenes') return {};

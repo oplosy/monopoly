@@ -79,6 +79,18 @@ const SCENES = {
   attacked: () => step(debt(['act-justSayNo-1', 'money-1-1']), 'bora', { type: 'playDebtCollector', card: 'act-debtCollector-1', target: 'me' }),
   // Without a cancel card there is nothing to answer: I owe at once.
   pay: () => step(debt(['money-1-1']), 'bora', { type: 'playDebtCollector', card: 'act-debtCollector-1', target: 'me' }),
+  bigPay: () =>
+    step(
+      makeState({
+        players: [
+          { id: 'me', bank: ['money-1-1', 'money-1-2', 'money-1-3', 'money-1-4', 'money-1-5'], groups: MINE },
+          { id: 'bora', hand: ['act-debtCollector-1', 'money-3-1'], groups: BORA },
+        ],
+        turn: 'bora',
+      }),
+      'bora',
+      { type: 'playDebtCollector', card: 'act-debtCollector-1', target: 'me' },
+    ),
   countered: () => {
     const s = makeState({
       players: [

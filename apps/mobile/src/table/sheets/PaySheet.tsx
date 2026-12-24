@@ -1,5 +1,6 @@
 import { autoPayment, payableAssets, totalValue, validatePayment, type GameView, type Intent } from '@deal-city/engine';
 import { colorOf, describeAction, meAsPlayer, type Names } from '@deal-city/table-ui/game';
+import { useStaged } from '@deal-city/table-ui/motion';
 import { useKeyedSelection } from '@deal-city/table-ui/play';
 import { TEXT } from '../../text';
 import { CardRow } from './CardsSheet';
@@ -14,6 +15,7 @@ interface Props {
 
 /** What I owe, and everything I can pay it with. The engine's own choice is picked to begin with. */
 export function PaySheet({ view, amount, name, onSend }: Props) {
+  const busy = useStaged((s) => s.busy);
   const me = meAsPlayer(view);
   const pending = view.pending!;
   // Keyed by the action: another player paying must not undo my picks.
@@ -39,7 +41,7 @@ export function PaySheet({ view, amount, name, onSend }: Props) {
         }))}
       />
       <p>{note}</p>
-      <button type="button" className="choice primary" disabled={problem !== null} onClick={() => onSend({ type: 'pay', cards: [...picked] })}>
+      <button type="button" className="choice primary" disabled={busy || problem !== null} onClick={() => onSend({ type: 'pay', cards: [...picked] })}>
         {everything && total < amount ? TEXT.payAll : TEXT.pay(total)}
       </button>
     </Sheet>

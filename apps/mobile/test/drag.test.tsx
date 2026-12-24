@@ -36,7 +36,7 @@ describe('dragging', () => {
   let under: Element | null = null;
   const finger = (id: number, x: number, y: number) => ({ pointerId: id, pointerType: 'touch', button: 0, clientX: x, clientY: y });
   const zone = (key: string) => document.querySelector(`[data-drop="${key}"]`)!;
-  const ghost = () => document.querySelector('.drag-ghost');
+  const ghost = () => document.querySelector('.held-card');
 
   /** Picks a card up and holds it over a zone. */
   function hold(card: string, over: string | null) {

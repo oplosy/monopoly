@@ -1,7 +1,7 @@
 import type { GameView, Intent } from '@deal-city/engine';
 import { CardFace } from '@deal-city/table-ui/cards';
 import { playOptions } from '@deal-city/table-ui/game';
-import { getMotion } from '@deal-city/table-ui/motion';
+import { getMotion, useAnchor } from '@deal-city/table-ui/motion';
 import { resolveDrop, type DropResult } from '@deal-city/table-ui/play';
 import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 
@@ -153,8 +153,10 @@ export function zoneClass(drag: DragState | null, zone: string): string {
 
 /** The card being dragged, above the finger. */
 export function DragGhost({ drag }: { drag: DragState }) {
+  // It stands for the card, so the play's flight starts here.
+  const ref = useAnchor<HTMLDivElement>(`card:${drag.card}`);
   return (
-    <div className="drag-ghost" aria-hidden="true" style={{ transform: `translate(${drag.at.x}px, ${drag.at.y - LIFT_PX}px) translate(-50%, -50%)` }}>
+    <div ref={ref} className="held-card" aria-hidden="true" style={{ transform: `translate(${drag.at.x}px, ${drag.at.y - LIFT_PX}px) translate(-50%, -50%)` }}>
       <CardFace id={drag.card} className="card" />
     </div>
   );

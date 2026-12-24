@@ -1,5 +1,6 @@
 import { totalValue, type PropertyGroup, type PublicPlayer } from '@deal-city/engine';
 import { Avatar } from '@deal-city/table-ui/avatars';
+import { useCountShift, useLanded } from '@deal-city/table-ui/motion';
 import { targetKey, type Aim } from '@deal-city/table-ui/play';
 import type { MatchSeat } from '../match/types';
 import { TEXT } from '../text';
@@ -7,6 +8,7 @@ import { groupTargets } from './aim';
 import { GroupTile } from './GroupTile';
 import { zoneClass, type DragState } from './hand-drag';
 import { byColor } from './order';
+import { BankSpots, Spot } from './PhoneStage';
 
 interface Props {
   player: PublicPlayer;
@@ -21,6 +23,9 @@ interface Props {
 /** An opponent: who they are, what they hold, and their groups. */
 export function Opponent({ player, seat, active, aim, drag, onOpen, onGroup }: Props) {
   const bank = totalValue(player.bank);
+  // What is shown follows the cards: they count once they land.
+  const inHand = Math.max(0, player.handCount + useCountShift(`hand:${player.id}`));
+  const banked = totalValue(useLanded(player.bank));
   const pick = aim?.choices.get(targetKey('player', player.id));
   return (
     <section
@@ -31,12 +36,16 @@ export function Opponent({ player, seat, active, aim, drag, onOpen, onGroup }: P
       <button type="button" className={pick ? 'chip is-target' : 'chip'} onClick={pick ?? onOpen} aria-label={TEXT.opponent(seat.name, player.handCount, bank)}>
         <Avatar index={seat.avatar} className="chip-avatar" />
         <span className="chip-name">{seat.name}</span>
-        <span className="chip-facts">{`${TEXT.handCount(player.handCount)} · ${TEXT.money(bank)}`}</span>
+        <span className="chip-facts">{`${TEXT.handCount(inHand)} · ${TEXT.money(banked)}`}</span>
+        <Spot at={`hand:${player.id}`} />
+        <Spot at={`seat:${player.id}`} />
+        <BankSpots player={player.id} cards={player.bank} />
       </button>
       <div className="tiles">
         {byColor(player.groups).map((g) => (
           <GroupTile key={g.id} group={g} whose={TEXT.whose(seat.name)} tone={groupTargets(aim, g).tone} onTap={() => onGroup(g)} />
         ))}
+        <Spot at={`tableau:${player.id}`} />
         {player.groups.length === 0 && <p className="empty">{TEXT.noProperties}</p>}
       </div>
     </section>

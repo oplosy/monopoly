@@ -3,6 +3,7 @@ import { CardFace, inkOn } from '@deal-city/table-ui/cards';
 import {
   cardName, findRent, maxDoubles, meAsPlayer, playBlocker, rentColors, rentTargets, type Names, type PlayKind, type PlayOption,
 } from '@deal-city/table-ui/game';
+import { useStaged } from '@deal-city/table-ui/motion';
 import { startOption, type FlowActions } from '@deal-city/table-ui/play';
 import { useState, type CSSProperties } from 'react';
 import { TEXT } from '../../text';
@@ -22,13 +23,14 @@ interface Props extends FlowActions {
 export function PlaySheet({ card, options, view, name, initialOpen = null, onClose, send, aimAt }: Props) {
   const [open, setOpen] = useState<PlayKind | null>(initialOpen);
   const opened = options.find((o) => o.kind === open);
+  const busy = useStaged((s) => s.busy);
   const reason = playBlocker(view, options);
   // A drop opened its question directly: going back leaves the card.
   const back = initialOpen ? onClose : () => setOpen(null);
   return (
     <Sheet label={TEXT.play(cardName(card))} onClose={onClose} className="play-sheet">
       <CardFace id={card} className="card big-card" />
-      <div className="choices">
+      <fieldset className="choices" disabled={busy}>
         {reason && <p>{reason}</p>}
         {!reason && opened?.kind === 'property' && <ColorSteps intents={opened.intents as IntentOf<'playProperty'>[]} onSend={send} onBack={back} />}
         {!reason && opened?.kind === 'rent' && <RentSteps intents={opened.intents as IntentOf<'playRent'>[]} view={view} name={name} onSend={send} onBack={back} />}
@@ -46,7 +48,7 @@ export function PlaySheet({ card, options, view, name, initialOpen = null, onClo
               {o.label}
             </button>
           ))}
-      </div>
+      </fieldset>
     </Sheet>
   );
 }

@@ -33,12 +33,22 @@ for (const bots of [1, 2]) {
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} ${m.location().url}`));
     await page.setViewportSize({ width: 740, height: 360 });
+    // One game with animations off; the other starts with the cards flying and switches them off to finish sooner.
+    if (bots === 2) await page.addInitScript(() => localStorage.setItem('dealcity.motion', 'off'));
     await page.goto('/?seed=18&fast=1');
     await page.getByRole('button', { name: bots === 1 ? '1 opponent' : '2 opponents' }).tap();
     const over = page.getByRole('button', { name: 'Play again' });
     const deadline = Date.now() + 150_000;
+    let calmAt = bots === 1 ? Date.now() + 30_000 : Infinity;
     while (!(await over.isVisible())) {
       expect(Date.now(), 'the game ends').toBeLessThan(deadline);
+      if (Date.now() > calmAt && !(await page.locator('.sheet, .aim').count())) {
+        calmAt = Infinity;
+        await page.locator('.menu').tap();
+        await page.waitForTimeout(320);
+        await page.getByRole('switch', { name: 'Animations' }).tap();
+        await page.getByRole('button', { name: 'Keep playing' }).tap();
+      }
       if (!(await playOn(page))) await page.waitForTimeout(60);
       const outside = await page.evaluate(() =>
         [...document.querySelectorAll('.top, .hand, .mine, .side, .sheet')]
@@ -71,6 +81,6 @@ test('a card dragged with a finger lands in the bank', async ({ page }) => {
   await page.screenshot({ path: 'test-results/drag.png' });
   await touch('touchEnd');
   await expect(page.getByRole('button', { name: 'Your bank, 2M' })).toBeVisible();
-  await expect(page.locator('.drag-ghost')).toHaveCount(0);
+  await expect(page.locator('.held-card')).toHaveCount(0);
   await expect(page.getByRole('dialog')).toHaveCount(0);
 });
