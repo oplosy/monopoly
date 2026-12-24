@@ -68,6 +68,67 @@
 .end-turn { width: 100%; height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--gold); color: #3b2a10; font-size: 17px; font-weight: 800; }
 .end-turn:disabled { opacity: 0.35; }
 
+/* ---------- Playing and aiming ---------- */
+.tone-dim .card { filter: brightness(0.62); }
+.hand-card[aria-pressed='true'] { translate: 0 -10px; }
+.hand-card.tone-selectable[aria-pressed='true'] .card { outline: 4px solid var(--gold); outline-offset: -2px; border-radius: 6%; }
+.is-aiming .hand-card:not([aria-pressed='true']) { opacity: 0.35; }
+.tile.is-dim { opacity: 0.35; }
+.tile.is-target, .chip.is-target { box-shadow: 0 0 0 3px #58d3ee, 0 0 16px 4px #58d3ee; }
+.aim {
+  position: fixed; inset: auto max(8px, var(--safe-right)) max(8px, var(--safe-bottom)) max(8px, var(--safe-left)); z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 12px 10px 18px;
+  border-radius: 16px; background: #fbf7ee; color: var(--ink); font-size: 17px; box-shadow: 0 6px 24px rgb(0 0 0 / 0.4);
+}
+.aim p { margin: 0; }
+.aim .choice { width: auto; min-width: 110px; }
+
+/* ---------- Sheets ---------- */
+.sheet-backdrop {
+  position: fixed; inset: 0; z-index: 10; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; background: rgb(4 12 30 / 0.72);
+  padding: max(8px, var(--safe-top)) max(12px, var(--safe-right)) max(8px, var(--safe-bottom)) max(12px, var(--safe-left));
+}
+.sheet { max-width: 100%; max-height: 100%; min-height: 0; outline: 0; color: #fff; }
+.sheet p { margin: 0; font-size: 15px; }
+.sheet .sheet-title { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.play-sheet { display: flex; align-items: center; gap: 28px; }
+.play-sheet .big-card { flex: none; width: auto; height: min(80vh, 80dvh); }
+.choices { display: flex; flex-direction: column; gap: 12px; width: 380px; max-height: calc(100dvh - 16px); padding: 4px; overflow-y: auto; }
+.choice {
+  width: 100%; min-height: 50px; padding: 8px 18px; border: 2px solid var(--ink); border-radius: 14px; background: #fbf7ee; color: var(--ink);
+  font-size: 17px; font-weight: 700; line-height: 1.2;
+}
+.choice.primary { background: var(--gold); }
+.choice.quiet { background: none; border-color: rgb(255 255 255 / 0.5); color: #fff; }
+.choice:disabled { opacity: 0.45; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.color, .option { min-width: 64px; min-height: 44px; padding: 4px 14px; border: 2px solid var(--ink); border-radius: 12px; font-size: 16px; font-weight: 700; }
+.option { background: #fbf7ee; color: var(--ink); }
+.color[aria-pressed='true'], .option[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--gold); }
+.color[aria-pressed='false'], .option[aria-pressed='false'] { filter: brightness(0.6); }
+.question { display: flex; align-items: center; gap: 12px; }
+.question p { flex: none; width: 76px; }
+.answers { display: flex; gap: 10px; }
+.answers .quiet { width: 110px; }
+.menu-sheet { display: flex; flex-direction: column; gap: 12px; width: 340px; padding: 20px; border-radius: 20px; background: #14305e; }
+.cards-sheet { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.cards-sheet > .choice { flex: none; width: auto; min-width: 200px; }
+.card-row { display: flex; gap: 12px; max-width: 100%; min-height: 0; padding: 6px; overflow: auto; }
+/* As tall as the screen allows, or as wide as lets all --n cards show. */
+.shown-card { flex: none; width: clamp(96px, min((100dvh - var(--other-rows, 160px)) / 1.4, (100vw - var(--safe-left) - var(--safe-right) - 40px) / var(--n) - 12px), 210px); }
+.has-moves { --other-rows: 212px; }
+.shown-card > button { display: block; width: 100%; }
+.moves { display: flex; gap: 8px; max-width: 100%; flex: none; padding: 4px; overflow-x: auto; }
+.moves .option { flex: none; }
+.shown-card > button { padding: 0; border: 0; border-radius: 6%; background: none; }
+.shown-card > button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--gold); }
+.shown-card > button[aria-pressed='false'] .card { filter: brightness(0.55); }
+
+.start { display: grid; grid-template: none; place-content: center; gap: 24px; text-align: center; }
+.start h1 { margin: 0; font-size: 56px; font-weight: 800; }
+.start-buttons { display: flex; gap: 16px; }
+.start-buttons .choice { min-width: 180px; }
+
 /* The table needs width: held upright, the phone only asks to be turned. */
 .turn-phone { display: none; }
 @media (orientation: portrait) {

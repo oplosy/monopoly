@@ -1,55 +1,209 @@
-import type { Intent } from '@deal-city/engine';
-import { opponentsInOrder } from '@deal-city/table-ui/game';
-import type { CSSProperties } from 'react';
+import { legalIntentsForView, totalValue, type Intent, type PropertyGroup } from '@deal-city/engine';
+import {
+  cardName, myRole, namesFrom, opponentsInOrder, playBlocker, playOptions,
+} from '@deal-city/table-ui/game';
+import { resolveInteraction, useKeyedSelection, useNarration, type Aim, type LogEntry } from '@deal-city/table-ui/play';
+import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MatchUpdate, SendResult } from '../match/types';
 import { TEXT } from '../text';
+import { groupTargets } from './aim';
 import { Hand } from './Hand';
 import { useScreen } from './measure';
 import { MyGroups } from './MyGroups';
 import { Opponent } from './Opponent';
+import { ActionSheet } from './sheets/ActionSheet';
+import { cardsOf, CardsSheet } from './sheets/CardsSheet';
+import { MenuSheet } from './sheets/MenuSheet';
+import { MoveSheet } from './sheets/MoveSheet';
+import { PaySheet } from './sheets/PaySheet';
+import { PlaySheet } from './sheets/PlaySheet';
+import { Sheet } from './sheets/Sheet';
+import { WinSheet } from './sheets/WinSheet';
 import { SideColumn } from './SideColumn';
 import { tableSizes } from './sizes';
 import './table.css';
 
 interface Props {
   update: MatchUpdate;
+  log: readonly LogEntry[];
   onSend(intent: Intent): Promise<SendResult>;
   onNewGame(bots: 1 | 2): void;
 }
 
+/** What I opened. Its contents always come from the current view, so an open sheet never offers a stale move. */
+type Open =
+  | { sheet: 'card'; card: string }
+  | { sheet: 'group'; group: string }
+  | { sheet: 'player'; player: string }
+  | { sheet: 'menu' }
+  | { sheet: 'endTurn' };
+
 /** The whole table on one landscape phone screen. */
-export function PhoneTable({ update }: Props) {
+export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
   const { view, seats } = update;
   const screen = useScreen();
   const sizes = tableSizes(screen.width, screen.height);
+  const legal = useMemo(() => legalIntentsForView(view), [view]);
+  const names = useMemo(() => Object.fromEntries(seats.map((s) => [s.playerId, s.name])), [seats]);
+  const name = namesFrom(names);
+  const line = useNarration(log, names);
+  const role = myRole(view);
+  const [open, setOpen] = useState<Open | null>(null);
+  // An aim belongs to the table it was made on: any change to the table drops it.
+  const [aimed, setAimed] = useState<{ version: number; aim: Aim } | null>(null);
+  const aim = aimed?.version === view.version ? aimed.aim : null;
+  const [refused, setRefused] = useState(-1);
+  const sentAt = useRef(-1);
+  const discardKey = role?.kind === 'discard' ? `discard:${view.turn.playerId}` : '';
+  const [discards, setDiscards] = useKeyedSelection(discardKey, () => []);
+
+  const close = useCallback(() => setOpen(null), []);
+  const send = (intent: Intent) => {
+    // One move per table: a second tap in the same instant was meant for the table before it.
+    if (sentAt.current === view.version) return;
+    sentAt.current = view.version;
+    setOpen(null);
+    setAimed(null);
+    void onSend(intent).then((result) => {
+      if (result.ok) return;
+      sentAt.current = -1;
+      setRefused(view.version);
+    });
+  };
+  const aimAt = (card: string) => (prompt: string, choices: [string, () => void][]) => {
+    setOpen(null);
+    setAimed({ version: view.version, aim: { prompt, card, choices: new Map(choices) } });
+  };
+  const interaction = resolveInteraction({
+    view, legal, role, aim,
+    selected: open?.sheet === 'card' ? { zone: 'hand', card: open.card } : null,
+    payPicked: [],
+    discardPicked: discards,
+    actions: {
+      select: (next) => setOpen(next && { sheet: 'card', card: next.card }),
+      cancel: () => setAimed(null),
+      togglePay: () => undefined,
+      toggleDiscard: (id) =>
+        setDiscards((ids) => {
+          if (ids.includes(id)) return ids.filter((x) => x !== id);
+          return role?.kind === 'discard' && ids.length < role.count ? [...ids, id] : ids;
+        }),
+    },
+  });
+
   const seatOf = (id: string) => seats.find((s) => s.playerId === id)!;
   const me = view.players.find((p) => p.id === view.me)!;
   const active = view.winner ? null : view.turn.playerId;
+  const myTurn = active === view.me && view.turn.phase === 'play';
+  const onGroup = (group: PropertyGroup) => {
+    const targets = groupTargets(aim, group);
+    if (targets.pick) targets.pick();
+    else if (!aim || targets.cards.length > 0) setOpen({ sheet: 'group', group: group.id });
+  };
+  const playable = view.hand.some((id) => playBlocker(view, playOptions(legal, id)) === null);
+  const action =
+    role?.kind === 'discard'
+      ? { label: TEXT.discardAsk(role.count), disabled: discards.length !== role.count, run: () => send({ type: 'discard', cards: [...discards] }) }
+      : { label: TEXT.endTurn, disabled: !myTurn, run: () => (playable ? setOpen({ sheet: 'endTurn' }) : send({ type: 'endTurn' })) };
+
+  const groupSheet = (id: string): ReactNode => {
+    const owner = view.players.find((p) => p.groups.some((g) => g.id === id));
+    const group = owner?.groups.find((g) => g.id === id);
+    if (!owner || !group) return null;
+    const targets = groupTargets(aim, group);
+    if (targets.cards.length > 0) {
+      return (
+        <CardsSheet
+          label={TEXT.pickCard}
+          cards={targets.cards.map((c) => ({ id: c.id, color: group.color, onPick: () => (setOpen(null), c.pick()) }))}
+          onClose={close}
+        />
+      );
+    }
+    if (owner.id === view.me) return <MoveSheet key={view.version} group={group} groups={owner.groups} legal={legal} onSend={send} onClose={close} />;
+    return <CardsSheet label={TEXT.groupName(TEXT.whose(name(owner.id)), group.color)} cards={cardsOf(group)} onClose={close} />;
+  };
+
+  let sheet: ReactNode = null;
+  if (view.winner) {
+    sheet = (
+      <WinSheet
+        view={view} winner={view.winner} name={name} avatar={seatOf(view.winner).avatar}
+        onAgain={() => onNewGame(seats.length === 3 ? 2 : 1)}
+      />
+    );
+  } else if (role?.kind === 'pay') {
+    sheet = <PaySheet key="pay" view={view} amount={role.amount} name={name} onSend={send} />;
+  } else if (role?.kind === 'respond' || role?.kind === 'counter') {
+    // A new answer is a new sheet, so a tap meant for the last one cannot land on it.
+    sheet = <ActionSheet key={view.version} view={view} legal={legal} name={name} cancelledBy={role.kind === 'counter' ? role.targets : []} onSend={send} />;
+  } else if (open?.sheet === 'card' && view.hand.includes(open.card)) {
+    sheet = (
+      <PlaySheet
+        key={`${open.card}:${view.version}`} card={open.card} options={playOptions(legal, open.card)} view={view} name={name}
+        onClose={close} send={send} aimAt={aimAt(open.card)}
+      />
+    );
+  } else if (open?.sheet === 'group') {
+    sheet = groupSheet(open.group);
+  } else if (open?.sheet === 'player') {
+    const player = view.players.find((p) => p.id === open.player)!;
+    const label = player.id === view.me ? TEXT.yourBank(totalValue(me.bank)) : TEXT.opponent(name(player.id), player.handCount, totalValue(player.bank));
+    const cards = [...(player.id === view.me ? [] : player.groups.flatMap(cardsOf)), ...player.bank.map((id) => ({ id }))];
+    sheet = <CardsSheet label={label} note={cards.length === 0 ? TEXT.nothingHere : undefined} cards={cards} onClose={close} />;
+  } else if (open?.sheet === 'menu') {
+    sheet = <MenuSheet onNewGame={onNewGame} onClose={close} />;
+  } else if (open?.sheet === 'endTurn' && myTurn) {
+    sheet = (
+      <Sheet label={TEXT.endTurn} onClose={close} className="menu-sheet">
+        <p className="sheet-title">{TEXT.endTurnAsk(view.turn.playsLeft)}</p>
+        <button type="button" className="choice primary" onClick={() => send({ type: 'endTurn' })}>
+          {TEXT.endTurn}
+        </button>
+        <button type="button" className="choice" onClick={close}>
+          {TEXT.keepPlaying}
+        </button>
+      </Sheet>
+    );
+  }
+
+  const heading = active === view.me ? TEXT.yourTurn : active ? TEXT.theirTurn(name(active)) : '';
   const vars = {
     '--k': sizes.scale, '--hand': `${sizes.hand}px`, '--mine': `${sizes.mine}px`, '--theirs': `${sizes.theirs}px`,
   } as CSSProperties;
   return (
-    <main className="phone-table" style={vars}>
+    <main className={aim ? 'phone-table is-aiming' : 'phone-table'} style={vars}>
       <header className="top">
-        <button type="button" className="menu" aria-label={TEXT.menu}>
+        <button type="button" className="menu" aria-label={TEXT.menu} onClick={() => setOpen({ sheet: 'menu' })}>
           <i aria-hidden="true" />
         </button>
         {opponentsInOrder(view).map((p) => (
-          <Opponent key={p.id} player={p} seat={seatOf(p.id)} active={p.id === active} />
+          <Opponent
+            key={p.id} player={p} seat={seatOf(p.id)} active={p.id === active} aim={aim}
+            onOpen={() => setOpen({ sheet: 'player', player: p.id })} onGroup={onGroup}
+          />
         ))}
       </header>
       <p className="narrator" role="status">
-        {active === view.me ? TEXT.yourTurn : active ? TEXT.theirTurn(seatOf(active).name) : ''}
+        {refused === view.version ? TEXT.refused : (line ?? heading)}
       </p>
-      <MyGroups groups={me.groups} cardW={sizes.mine} />
-      <Hand cards={view.hand} cardW={sizes.hand} />
+      <MyGroups groups={me.groups} cardW={sizes.mine} aim={aim} onGroup={onGroup} />
+      <Hand cards={view.hand} cardW={sizes.hand} me={view.me} interaction={interaction} />
       <SideColumn
-        deckCount={view.deckCount}
-        discard={view.discard}
-        bank={me.bank}
-        myTurn={active === view.me && view.turn.phase === 'play'}
-        playsLeft={view.turn.playsLeft}
+        deckCount={view.deckCount} discard={view.discard} bank={me.bank} myTurn={myTurn} playsLeft={view.turn.playsLeft}
+        onBank={() => setOpen({ sheet: 'player', player: view.me })} action={action}
       />
+      {aim && (
+        <div className="aim">
+          <p>
+            <b>{aim.card && cardName(aim.card)}</b> {aim.prompt}
+          </p>
+          <button type="button" className="choice" onClick={() => setAimed(null)}>
+            {TEXT.cancel}
+          </button>
+        </div>
+      )}
+      {sheet}
     </main>
   );
 }
