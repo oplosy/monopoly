@@ -3,7 +3,7 @@ import { Avatar } from '@deal-city/table-ui/avatars';
 import { useCountShift, useLanded } from '@deal-city/table-ui/motion';
 import { targetKey, type Aim } from '@deal-city/table-ui/play';
 import type { MatchSeat } from '../match/types';
-import { TEXT } from '../text';
+import { TEXT } from '../words';
 import { groupTargets } from './aim';
 import { GroupTile } from './GroupTile';
 import { zoneClass, type DragState } from './hand-drag';

@@ -6,7 +6,8 @@ import {
 import { useStaged } from '@deal-city/table-ui/motion';
 import { startOption, type FlowActions } from '@deal-city/table-ui/play';
 import { useState, type CSSProperties } from 'react';
-import { TEXT } from '../../text';
+import { WORDS } from '@deal-city/table-ui/words';
+import { TEXT } from '../../words';
 import { Sheet } from './Sheet';
 
 interface Props extends FlowActions {
@@ -62,7 +63,7 @@ function ColorSteps({ intents, onSend, onBack }: { intents: readonly IntentOf<'p
       <div className="chips">
         {intents.map((i) => (
           <button key={i.color} type="button" className="color" style={paint(i.color)} onClick={() => onSend(i)}>
-            {COLORS[i.color].name}
+            {WORDS.colors[i.color].name}
           </button>
         ))}
       </div>
@@ -101,7 +102,7 @@ function RentSteps({ intents, view, name, onSend, onBack }: RentProps) {
         <div className="chips">
         {colors.map((c) => (
           <button key={c} type="button" className="color" aria-pressed={c === color} style={paint(c)} onClick={() => setColor(c)}>
-            {`${COLORS[c].name} ${TEXT.money(bestRent(me, c))}`}
+            {`${WORDS.colors[c].name} ${TEXT.money(bestRent(me, c))}`}
           </button>
         ))}
       </div>

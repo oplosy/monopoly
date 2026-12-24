@@ -6,7 +6,8 @@ import { useStage, useStaged, useStageEffect } from '@deal-city/table-ui/motion'
 import { resolveInteraction, startOption, useKeyedSelection, useNarration, type Aim, type LogEntry } from '@deal-city/table-ui/play';
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MatchSeat, SendResult } from '../match/types';
-import { TEXT } from '../text';
+import { WORDS } from '@deal-city/table-ui/words';
+import { TEXT } from '../words';
 import { groupTargets } from './aim';
 import { Hand } from './Hand';
 import { DragGhost, phoneDrop, phoneZones, useHandDrag } from './hand-drag';
@@ -152,7 +153,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
       );
     }
     if (owner.id === view.me) return <MoveSheet key={view.version} group={group} groups={owner.groups} legal={legal} onSend={send} onClose={close} />;
-    return <CardsSheet label={TEXT.groupName(TEXT.whose(name(owner.id)), group.color)} cards={cardsOf(group)} onClose={close} />;
+    return <CardsSheet label={TEXT.groupName(TEXT.whose(name(owner.id)), WORDS.colors[group.color].name)} cards={cardsOf(group)} onClose={close} />;
   };
 
   // What I must answer, and the winner, wait for the cards to land; once shown they stay, whoever moves.

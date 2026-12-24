@@ -1,7 +1,7 @@
 import type { Color, PropertyGroup } from '@deal-city/engine';
 import { CardFace, cardLabel } from '@deal-city/table-ui/cards';
 import type { CSSProperties, ReactNode } from 'react';
-import { TEXT } from '../../text';
+import { TEXT } from '../../words';
 import { Sheet } from './Sheet';
 
 export interface ShownCard {

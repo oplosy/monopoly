@@ -2,7 +2,7 @@ import { autoPayment, payableAssets, totalValue, validatePayment, type GameView,
 import { colorOf, describeAction, meAsPlayer, type Names } from '@deal-city/table-ui/game';
 import { useStaged } from '@deal-city/table-ui/motion';
 import { useKeyedSelection } from '@deal-city/table-ui/play';
-import { TEXT } from '../../text';
+import { TEXT } from '../../words';
 import { CardRow } from './CardsSheet';
 import { Sheet } from './Sheet';
 

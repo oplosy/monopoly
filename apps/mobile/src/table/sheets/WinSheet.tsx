@@ -1,7 +1,7 @@
 import { isComplete, type GameView } from '@deal-city/engine';
 import type { Names } from '@deal-city/table-ui/game';
 import { Avatar } from '@deal-city/table-ui/avatars';
-import { TEXT } from '../../text';
+import { TEXT } from '../../words';
 import { CardRow } from './CardsSheet';
 import { Sheet } from './Sheet';
 

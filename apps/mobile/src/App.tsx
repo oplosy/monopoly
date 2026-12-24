@@ -7,7 +7,7 @@ import { createIdleGate, type IdleGate } from './table/idle-gate';
 import { PhoneStage } from './table/PhoneStage';
 import { PhoneTable } from './table/PhoneTable';
 import { NewGameButtons } from './table/sheets/MenuSheet';
-import { TEXT } from './text';
+import { TEXT } from './words';
 
 const SEATS: MatchSeat[] = [
   { playerId: 'me', name: 'You', avatar: 0, bot: false },

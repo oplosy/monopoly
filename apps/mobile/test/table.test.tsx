@@ -113,13 +113,13 @@ describe('answering', () => {
     await tap(document.querySelector('.sheet-backdrop')!);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(sheet()).toBeVisible();
-    await tap(button(/Just Say No/));
+    await tap(button(/No Way/));
     expect(sent).toEqual([{ type: 'respondJustSayNo', card: 'act-justSayNo-1' }]);
   });
 
   it('lets me answer a cancelled action', async () => {
     const { sent } = await openScene('countered');
-    expect(sheet()).toHaveTextContent('Bora said Just Say No');
+    expect(sheet()).toHaveTextContent('Bora said No Way');
     await tap(button('Let it go'));
     expect(sent).toMatchObject([{ type: 'acceptAction', targetPlayer: 'bora' }]);
   });

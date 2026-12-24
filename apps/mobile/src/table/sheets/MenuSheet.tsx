@@ -1,7 +1,7 @@
 import { useAudio, useAudioSettings } from '@deal-city/table-ui/audio';
 import { setMotion, useMotionSetting } from '@deal-city/table-ui/motion';
 import { useState } from 'react';
-import { TEXT } from '../../text';
+import { TEXT } from '../../words';
 import { Sheet } from './Sheet';
 
 /** The two ways to start a game; shared by the start screen and the menu. */

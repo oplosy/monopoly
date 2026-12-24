@@ -4,9 +4,11 @@ import { App, type AppProps } from './App';
 import { applyMotion } from '@deal-city/table-ui/motion';
 import '@deal-city/table-ui/motion/motion.css';
 import './app.css';
+import { phoneLanguage, setLanguage } from './words';
 
 // Before the first paint: the styles read the animation switch from <html data-motion>.
 applyMotion();
+setLanguage(phoneLanguage(navigator.language));
 
 async function options(): Promise<AppProps> {
   if (import.meta.env.MODE !== 'scenes') return {};
@@ -14,6 +16,7 @@ async function options(): Promise<AppProps> {
   const query = new URLSearchParams(location.search);
   const name = query.get('scene');
   const seed = query.get('seed');
+  if (query.has('lang')) setLanguage(phoneLanguage(query.get('lang')!));
   return {
     open: isScene(name) ? scene(name) : undefined,
     seed: seed === null ? undefined : Number(seed),
@@ -22,10 +25,14 @@ async function options(): Promise<AppProps> {
 }
 
 const root = createRoot(document.getElementById('root')!);
-void options().then((props) =>
+void options().then(async (props) => {
+  if (import.meta.env.MODE === 'scenes' && new URLSearchParams(location.search).has('cards')) {
+    const { AllCards } = await import('./all-cards');
+    return root.render(<AllCards />);
+  }
   root.render(
     <StrictMode>
       <App {...props} />
     </StrictMode>,
-  ),
-);
+  );
+});

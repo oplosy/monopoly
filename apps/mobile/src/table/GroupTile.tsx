@@ -2,7 +2,8 @@ import { COLORS, groupRent, isComplete, type PropertyGroup } from '@deal-city/en
 import { CardFace } from '@deal-city/table-ui/cards';
 import { useLanded, useStageEffect } from '@deal-city/table-ui/motion';
 import type { CSSProperties } from 'react';
-import { TEXT } from '../text';
+import { WORDS } from '@deal-city/table-ui/words';
+import { TEXT } from '../words';
 import { Spot, useAnchors } from './PhoneStage';
 
 interface Props {
@@ -36,7 +37,7 @@ export function GroupTile({ group, whose, tone, style, onTap }: Props) {
       className={['tile', complete && 'is-complete', celebrating && 'is-celebrating', tone && `is-${tone}`].filter(Boolean).join(' ')}
       style={empty ? { ...style, visibility: 'hidden' } : style}
       data-group={group.id}
-      aria-label={TEXT.group(whose, info.name, group.cards.length, info.setSize, groupRent(group))}
+      aria-label={TEXT.group(whose, WORDS.colors[group.color].name, group.cards.length, info.setSize, groupRent(group))}
       onClick={onTap}
     >
       {covered.map((id) => (

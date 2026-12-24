@@ -1,7 +1,7 @@
 import type { GameView, Intent, IntentOf } from '@deal-city/engine';
 import { CardFace } from '@deal-city/table-ui/cards';
 import { actionTitle, describeAction, type Names } from '@deal-city/table-ui/game';
-import { TEXT } from '../../text';
+import { TEXT } from '../../words';
 import { Sheet } from './Sheet';
 
 interface Props {

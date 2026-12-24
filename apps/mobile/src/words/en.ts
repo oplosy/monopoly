@@ -1,9 +1,9 @@
-import { COLORS, type Color } from '@deal-city/engine';
+import { EN as WEB, type Words } from '@deal-city/table-ui/words';
 
 const cards = (n: number) => `${n} card${n === 1 ? '' : 's'}`;
 
-/** Every sentence the phone screens add. Plan 3 gives it a second language. */
-export const TEXT = {
+/** Every sentence the phone screens add. */
+export const text = {
   turnPhone: 'Turn your phone sideways',
   menu: 'Menu',
   opponent: (name: string, hand: number, bank: number) => `${name}: ${cards(hand)} in hand, ${bank}M in the bank`,
@@ -38,10 +38,10 @@ export const TEXT = {
   pickCard: 'Which card?',
   freeMoves: 'Moving cards on your table is free.',
   nothingHere: 'Nothing here yet',
-  groupName: (whose: string, color: Color) => `${whose} ${COLORS[color].name}`,
-  justSayNo: 'Just Say No!',
+  groupName: (whose: string, color: string) => `${whose} ${color}`,
+  justSayNo: 'No Way!',
   accept: 'Accept',
-  saidNo: (name: string, action: string) => `${name} said Just Say No to your ${action}`,
+  saidNo: (name: string, action: string) => `${name} said No Way to your ${action}`,
   letGo: 'Let it go',
   owe: (name: string, n: number) => `You owe ${name} ${n}M`,
   pay: (n: number) => `Pay ${n}M`,
@@ -64,3 +64,37 @@ export const TEXT = {
   theirTurn: (name: string) => `${name}'s turn`,
 } satisfies Record<string, string | ((...args: never[]) => string)>;
 
+/** The web game's English with card names of our own (spec §8). */
+export const words: Words = {
+  ...WEB,
+  actions: {
+    ...WEB.actions,
+    dealBreaker: { ...WEB.actions.dealBreaker, name: 'Set Raid' },
+    justSayNo: { ...WEB.actions.justSayNo, name: 'No Way' },
+    slyDeal: { ...WEB.actions.slyDeal, name: 'Quick Grab' },
+    forcedDeal: { ...WEB.actions.forcedDeal, name: 'Hard Swap' },
+    debtCollector: { ...WEB.actions.debtCollector, name: 'Pay Up' },
+    birthday: { ...WEB.actions.birthday, name: 'Party Time' },
+    doubleRent: { ...WEB.actions.doubleRent, name: 'Rent Boost' },
+  },
+  log: {
+    ...WEB.log,
+    justSayNo: (who, against) => `${who} said No Way to ${against}`,
+    // These two must also read well for a player called "You".
+    buildingsToBank: (who) => `${who}: buildings went to the bank`,
+    gameOver: (winner) => `Winner: ${winner}`,
+  },
+  play: {
+    ...WEB.play,
+    birthday: 'Party Time: everyone pays 2M',
+    debtCollector: 'Pay Up: pick who pays 5M',
+    slyDeal: 'Quick Grab: pick a property',
+    forcedDeal: 'Hard Swap: pick two properties',
+    dealBreaker: 'Set Raid: pick a complete set',
+  },
+  ask: {
+    ...WEB.ask,
+    debtCollector: (who, amount) => `${who} wants ${amount}M (Pay Up)`,
+    birthday: (who, amount) => `${who} throws a party: ${amount}M from everyone`,
+  },
+};
