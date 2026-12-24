@@ -6,7 +6,7 @@ import { BackdropVideo } from '../src/scene/BackdropVideo';
 import { FELT, STAGE } from '../src/scene/felt';
 import { TableScene } from '../src/scene/TableScene';
 import { PlaneAnchor, ProjectionProvider, useProjected } from '../src/scene/projection';
-import { setMotion } from '../src/motion/setting';
+import { setMotion } from '@deal-city/table-ui/motion';
 import './dom';
 
 afterEach(() => {

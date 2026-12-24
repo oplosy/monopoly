@@ -1,5 +1,5 @@
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import { useMotionSetting } from '../motion/setting';
+import { useMotionSetting } from '@deal-city/table-ui/motion';
 
 const REDUCE = '(prefers-reduced-motion: reduce)';
 

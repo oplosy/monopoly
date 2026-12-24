@@ -2,13 +2,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { viewFor } from '@deal-city/engine';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { CardFace } from '../src/cards/CardFace';
+import { CardFace } from '@deal-city/table-ui/cards';
 import { Tableau } from '../src/tabletop/Tableau';
 import './dom';
 import { play } from './fixtures';
 import { stubAnimations } from './motion';
 
-vi.mock('../src/cards/CardFace', () => ({ CardFace: vi.fn(() => null) }));
+vi.mock('../../../packages/table-ui/src/cards/CardFace', () => ({ CardFace: vi.fn(() => null) }));
 
 afterEach(() => vi.restoreAllMocks());
 

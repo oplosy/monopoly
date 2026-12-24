@@ -1,10 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { AudioProvider } from '../src/audio/audio-context';
-import { createAudioManager } from '../src/audio/manager';
-import { SoundControl } from '../src/audio/SoundControl';
-import { Gallery } from '../src/cards/Gallery';
+import { AudioProvider, createAudioManager, SoundControl } from '@deal-city/table-ui/audio';
+import { Gallery } from '../src/pages/Gallery';
 import { fakeAudioDeps, recordingAudio } from './audio';
 import { renderTabletop } from './dom';
 import { atTable, play } from './fixtures';

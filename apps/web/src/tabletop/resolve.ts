@@ -1,6 +1,5 @@
 import { payableAssets, type GameView, type Intent } from '@deal-city/engine';
-import { playBlocker, playOptions } from '../game/choices';
-import { meAsPlayer, type Role } from '../game/derive';
+import { playBlocker, playOptions, meAsPlayer, type Role } from '@deal-city/table-ui/game';
 import {
   targetKey,
   type Aim, type CardInteraction, type PickInteraction, type Selection, type TableInteraction, type TargetKind,

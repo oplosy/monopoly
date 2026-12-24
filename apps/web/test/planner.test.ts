@@ -1,8 +1,7 @@
 import { applyIntent, removePlayer, viewFor, type GameState, type Intent } from '@deal-city/engine';
 import { makeState } from '@deal-city/engine/testing';
 import { describe, expect, it } from 'vitest';
-import { BREAKER_STAGGER, DRAW_STAGGER, FAST_STAGGER, PAY_STAGGER, planBatch } from '../src/motion/planner';
-import type { Scene } from '../src/motion/scenes';
+import { BREAKER_STAGGER, DRAW_STAGGER, FAST_STAGGER, PAY_STAGGER, planBatch, type Scene } from '@deal-city/table-ui/motion';
 
 function after(s: GameState, by: string, intent: Intent): GameState {
   const r = applyIntent(s, by, intent);

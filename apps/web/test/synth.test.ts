@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { synthesize, type SynthCue } from '../src/audio/synth';
+import { synthesize, type SynthCue } from '@deal-city/table-ui/audio';
 import { fakeAudioContext } from './audio';
 
 const out = { connect: () => undefined } as unknown as AudioNode;

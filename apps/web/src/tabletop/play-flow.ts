@@ -1,5 +1,5 @@
 import type { Intent, IntentOf } from '@deal-city/engine';
-import type { PlayOption } from '../game/choices';
+import type { PlayOption } from '@deal-city/table-ui/game';
 import { targetKey } from './interaction';
 
 export interface FlowActions {

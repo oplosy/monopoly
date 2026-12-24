@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GAIN, SAMPLES } from '../src/audio/cues';
-import { createAudioManager, UNLOCK_GRACE_MS } from '../src/audio/manager';
+import { GAIN, SAMPLES, createAudioManager, UNLOCK_GRACE_MS } from '@deal-city/table-ui/audio';
 import { fakeAudioDeps, flushAudio, urlOf } from './audio';
 
 async function unlocked(opts: Parameters<typeof fakeAudioDeps>[0] = {}) {

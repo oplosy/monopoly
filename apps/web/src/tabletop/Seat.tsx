@@ -1,11 +1,10 @@
 import { PLAYS_PER_TURN } from '@deal-city/engine';
 import type { VoiceState } from '@deal-city/protocol';
 import type { CSSProperties, ReactNode } from 'react';
-import { Avatar } from '../avatars/Avatar';
-import { CardBack } from '../cards/CardBack';
-import { plural } from '../game/log';
-import { useAnchor } from '../motion/anchor-context';
-import { CountUp, useCountShift } from '../motion/stage-context';
+import { Avatar } from '@deal-city/table-ui/avatars';
+import { CardBack } from '@deal-city/table-ui/cards';
+import { plural } from '@deal-city/table-ui/game';
+import { useAnchor, CountUp, useCountShift } from '@deal-city/table-ui/motion';
 import { fanLayout } from '../scene/geometry';
 import { useProjected } from '../scene/projection';
 import { dropClass, useDropState } from './drag';

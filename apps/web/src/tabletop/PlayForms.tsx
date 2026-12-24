@@ -1,11 +1,9 @@
 import { bestRent, COLORS, type Color, type GameView, type Intent, type IntentOf } from '@deal-city/engine';
 import { useState, type CSSProperties, type ReactNode } from 'react';
-import { useSound } from '../audio/audio-context';
-import { inkOn } from '../cards/theme';
-import { findRent, maxDoubles, rentColors, rentTargets } from '../game/choices';
-import { meAsPlayer } from '../game/derive';
-import type { Names } from '../game/log';
-import { useCountUp } from '../motion/stage-context';
+import { useSound } from '@deal-city/table-ui/audio';
+import { inkOn } from '@deal-city/table-ui/cards';
+import { findRent, maxDoubles, rentColors, rentTargets, meAsPlayer, type Names } from '@deal-city/table-ui/game';
+import { useCountUp } from '@deal-city/table-ui/motion';
 
 /** A color chip's paint: its color, the ink that reads on it once filled, and its place in the deal-out. */
 const chipStyle = (color: Color, i: number) => ({ '--chip': COLORS[color].hex, '--chip-ink': inkOn(COLORS[color].hex), '--i': i }) as CSSProperties;

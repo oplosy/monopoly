@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { namesFrom } from '../game/derive';
-import { describeEvent } from '../game/log';
+import { namesFrom, describeEvent } from '@deal-city/table-ui/game';
 import type { LogEntry } from '../store/game-store';
 
 /** How long each narrated line stays up. */

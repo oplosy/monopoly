@@ -1,10 +1,7 @@
 import { cancelFrame, frame, motion, useMotionValue, useMotionValueEvent, useSpring, useTransform, useVelocity, type MotionStyle, type MotionValue } from 'motion/react';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
-import { CardFace } from '../cards/CardFace';
-import { round2 } from '../cards/text';
-import { useAnchor } from '../motion/anchor-context';
-import { poseOf, type Pose } from '../motion/pose';
-import { getMotion } from '../motion/setting';
+import { CardFace, round2 } from '@deal-city/table-ui/cards';
+import { useAnchor, poseOf, type Pose, getMotion } from '@deal-city/table-ui/motion';
 
 /** How far a press must travel before it becomes a drag. */
 export const DRAG_START_PX = 6;

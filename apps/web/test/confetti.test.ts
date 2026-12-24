@@ -11,7 +11,7 @@ afterEach(() => {
 describe('celebrate', () => {
   it('throws its confetti whatever the OS asks: the in-game switch decides (spec 2026-09-25-table-layout §6.1)', async () => {
     vi.useFakeTimers();
-    const { celebrate } = await import('../src/motion/confetti');
+    const { celebrate } = await import('@deal-city/table-ui/motion');
     await celebrate();
     vi.advanceTimersByTime(400);
     expect(confetti).toHaveBeenCalledTimes(3);

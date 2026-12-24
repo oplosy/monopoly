@@ -1,6 +1,6 @@
 import type { Color } from '@deal-city/engine';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react';
-import { CardFace } from '../cards/CardFace';
+import { CardFace } from '@deal-city/table-ui/cards';
 
 export const HOVER_MS = 350;
 export const LONG_PRESS_MS = 400;

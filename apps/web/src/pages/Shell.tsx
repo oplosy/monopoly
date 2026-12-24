@@ -1,7 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { Outlet } from 'react-router';
-import { AudioProvider } from '../audio/audio-context';
-import { useMotionSetting } from '../motion/setting';
+import { AudioProvider } from '@deal-city/table-ui/audio';
+import { useMotionSetting } from '@deal-city/table-ui/motion';
 import { useGameStore } from '../store/context';
 import { PaperPage } from './PaperPage';
 import { Toast } from './Toast';

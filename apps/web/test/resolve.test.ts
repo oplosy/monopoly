@@ -1,6 +1,6 @@
 import { legalIntentsForView, viewFor, type GameState } from '@deal-city/engine';
 import { describe, expect, it, vi } from 'vitest';
-import { myRole } from '../src/game/derive';
+import { myRole } from '@deal-city/table-ui/game';
 import { resolveInteraction, type ResolveInput } from '../src/tabletop/resolve';
 import { play } from './fixtures';
 

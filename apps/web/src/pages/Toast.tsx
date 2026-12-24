@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useSound } from '../audio/audio-context';
+import { useSound } from '@deal-city/table-ui/audio';
 import { useGameStore } from '../store/context';
 import { errorMessage } from '../ui/errors';
 

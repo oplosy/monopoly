@@ -1,10 +1,7 @@
 import { CARDS, type Color } from '@deal-city/engine';
-import { useSound } from '../audio/audio-context';
-import { CUE_LABEL, CUES } from '../audio/cues';
-import { Avatar } from '../avatars/Avatar';
-import { CHARACTERS } from '../avatars/characters';
-import { CardBack } from './CardBack';
-import { CardFace } from './CardFace';
+import { useSound, CUE_LABEL, CUES } from '@deal-city/table-ui/audio';
+import { Avatar, CHARACTERS } from '@deal-city/table-ui/avatars';
+import { CardBack, CardFace } from '@deal-city/table-ui/cards';
 
 const WILD_STATES: { id: string; activeColor: Color }[] = [
   { id: 'wild-pink-orange-1', activeColor: 'pink' },

@@ -1,10 +1,8 @@
 import type { Color } from '@deal-city/engine';
 import { useEffect, type CSSProperties } from 'react';
-import { useSound } from '../audio/audio-context';
-import { CardFace } from '../cards/CardFace';
-import { cardLabel } from '../cards/labels';
-import { useAnchor } from '../motion/anchor-context';
-import { useHidden } from '../motion/stage-context';
+import { useSound } from '@deal-city/table-ui/audio';
+import { CardFace, cardLabel } from '@deal-city/table-ui/cards';
+import { useAnchor, useHidden } from '@deal-city/table-ui/motion';
 import { dropClass, useDrag, useDropState } from './drag';
 import { useInspect } from './inspect';
 import { useTableInteraction, type CardZone } from './interaction';

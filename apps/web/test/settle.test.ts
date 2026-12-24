@@ -1,9 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { AnchorRegistry } from '../src/motion/anchors';
-import type { Pose } from '../src/motion/pose';
-import { LAND_MS, landCard, landingTilt, settleCards, settleOffset } from '../src/motion/settle';
-import { shakeKeyframes } from '../src/motion/shake';
+import { AnchorRegistry, type Pose, LAND_MS, landCard, landingTilt, settleCards, settleOffset, shakeKeyframes } from '@deal-city/table-ui/motion';
 import { stubAnimations } from './motion';
 
 const pose = (cx: number, cy: number): Pose => ({ cx, cy, width: 100, height: 140, rotate: 0 });

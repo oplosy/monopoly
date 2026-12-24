@@ -1,11 +1,7 @@
 // @vitest-environment jsdom
 import { render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { FlightLayer } from '../src/motion/FlightLayer';
-import { flightKeyframes, REVEAL_KEYFRAMES, revealKeyframes } from '../src/motion/keyframes';
-import type { Pose } from '../src/motion/pose';
-import type { Clone } from '../src/motion/stage';
-import { StageProvider } from '../src/motion/stage-context';
+import { FlightLayer, flightKeyframes, REVEAL_KEYFRAMES, revealKeyframes, type Pose, type Clone, StageProvider } from '@deal-city/table-ui/motion';
 import './dom';
 import { staticStage, stubAnimations } from './motion';
 

@@ -1,6 +1,6 @@
 import type { Intent } from '@deal-city/engine';
 import type { CSSProperties } from 'react';
-import type { MoveOption } from '../game/choices';
+import type { MoveOption } from '@deal-city/table-ui/game';
 import { PlayBadge } from './PlayBadge';
 
 /** Free moves for one of my table cards: flips and regrouping. */

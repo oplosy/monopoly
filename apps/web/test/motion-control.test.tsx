@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { MotionControl } from '../src/motion/MotionControl';
-import { MOTION_KEY, reloadMotion } from '../src/motion/setting';
+import { MotionControl, MOTION_KEY, reloadMotion } from '@deal-city/table-ui/motion';
 import { renderTabletop } from './dom';
 import { atTable, play } from './fixtures';
 

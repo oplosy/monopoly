@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useSound } from '../audio/audio-context';
+import { useSound } from '@deal-city/table-ui/audio';
 import { secondsLeft, useDrain, useNow } from '../ui/clock';
 import { CRITICAL_SECONDS, LOW_SECONDS } from './TimerRing';
 

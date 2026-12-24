@@ -1,7 +1,6 @@
 import { COLOR_KEYS, COLORS, isComplete, totalValue, type PropertyGroup, type PublicPlayer } from '@deal-city/engine';
 import type { CSSProperties } from 'react';
-import { useAnchor } from '../motion/anchor-context';
-import { CountUp, useLanded, useStageEffect } from '../motion/stage-context';
+import { useAnchor, CountUp, useLanded, useStageEffect } from '@deal-city/table-ui/motion';
 import { discardJitter } from '../scene/geometry';
 import type { PlaneRect } from '../scene/layout';
 import { useLayout } from '../scene/layout-context';

@@ -1,5 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
-import { useSound } from '../audio/audio-context';
+import { useSound } from '@deal-city/table-ui/audio';
 import { secondsLeft, useDrain, useNow } from '../ui/clock';
 
 /** Timers turn red at this many seconds left, and shake from CRITICAL_SECONDS. */

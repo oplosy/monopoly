@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest';
-import { motionMode } from '../src/motion/mode';
-import { setMotion } from '../src/motion/setting';
+import { motionMode, setMotion } from '@deal-city/table-ui/motion';
 import './dom';
 import { osAsksLessMotion, reduceMotion, stubAnimations } from './motion';
 

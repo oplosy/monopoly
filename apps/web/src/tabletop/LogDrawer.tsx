@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { namesFrom } from '../game/derive';
-import { describeEvent } from '../game/log';
+import { namesFrom, describeEvent } from '@deal-city/table-ui/game';
 import type { LogEntry } from '../store/game-store';
 import { useDialogFocus } from '../ui/useDialogFocus';
 

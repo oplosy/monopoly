@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { routes } from './App';
-import { applyMotion, followOtherTabs } from './motion/setting';
+import { applyMotion, followOtherTabs } from '@deal-city/table-ui/motion';
 import { connectSocket, socketLike } from './net/socket';
 import { StoreProvider } from './store/context';
 import { createGameStore } from './store/game-store';

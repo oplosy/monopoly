@@ -2,12 +2,9 @@ import { applyIntent, createGame, removePlayer, type GameState, type Intent } fr
 import { makeState } from '@deal-city/engine/testing';
 import type { GameStatePayload } from '@deal-city/protocol';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { MotionMode } from '../src/motion/mode';
-import { DRAW_STAGGER } from '../src/motion/planner';
-import type { Pose } from '../src/motion/pose';
-import type { FlightStyle } from '../src/motion/scenes';
-import { createStage, MAX_CLONES, type Stage } from '../src/motion/stage';
-import { EFFECT_MS, flightMs, SHAKE_PX, STYLE_MS } from '../src/motion/timing';
+import {
+  type MotionMode, DRAW_STAGGER, type Pose, type FlightStyle, createStage, MAX_CLONES, type Stage, EFFECT_MS, flightMs, SHAKE_PX, STYLE_MS,
+} from '@deal-city/table-ui/motion';
 import { payload } from './fixtures';
 
 const pose = (cx: number, cy: number): Pose => ({ cx, cy, width: 100, height: 140, rotate: 0 });

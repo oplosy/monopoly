@@ -1,15 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useSound } from '../audio/audio-context';
+import { useSound } from '@deal-city/table-ui/audio';
 import { useGameStoreApi } from '../store/context';
-import { AnchorProvider } from './anchor-context';
-import { AnchorRegistry } from './anchors';
-import { FlightLayer } from './FlightLayer';
-import { motionMode } from './mode';
-import { getMotion, subscribeMotion } from './setting';
-import { shakeScene } from './shake';
-import { landCard, landingTilt, settleCards } from './settle';
-import { createStage } from './stage';
-import { StageProvider } from './stage-context';
+import {
+  AnchorProvider, AnchorRegistry, FlightLayer, motionMode, getMotion, subscribeMotion, shakeScene, landCard, landingTilt, settleCards,
+  createStage, StageProvider,
+} from '@deal-city/table-ui/motion';
 
 /**
  * The choreographer at the table (spec §7): it follows the store's game payload, shows each one at

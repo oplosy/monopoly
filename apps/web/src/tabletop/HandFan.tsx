@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
-import { plural } from '../game/log';
-import { useAnchor } from '../motion/anchor-context';
+import { plural } from '@deal-city/table-ui/game';
+import { useAnchor } from '@deal-city/table-ui/motion';
 import { fanLayout } from '../scene/geometry';
 import { handFan } from '../scene/layout';
 import { useLayout } from '../scene/layout-context';

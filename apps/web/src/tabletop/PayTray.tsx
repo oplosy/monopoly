@@ -1,7 +1,6 @@
 import { payableAssets, totalValue, validatePayment, type GameView } from '@deal-city/engine';
 import { useRef } from 'react';
-import { describeAction, meAsPlayer } from '../game/derive';
-import type { Names } from '../game/log';
+import { describeAction, meAsPlayer, type Names } from '@deal-city/table-ui/game';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { Countdown } from './Countdown';
 
