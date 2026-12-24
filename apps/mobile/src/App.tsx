@@ -1,6 +1,6 @@
 import { AudioProvider, browserAudioDeps, createAudioManager } from '@deal-city/table-ui/audio';
 import type { LogEntry } from '@deal-city/table-ui/play';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { followPhoneMotion } from './calm';
 import { createLocalMatch, randomSeed, type LocalMatch, type LocalMatchOptions } from './match/local-match';
 import type { SavedMatch } from './match/types';
@@ -90,12 +90,12 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
     setPlace({ at: 'home' });
   };
 
-  let screen = null;
-  if (!ready) screen = null;
-  else if (place.at === 'table') {
+  // Nothing to show until the saved game and the language are known.
+  let screen: ReactNode = null;
+  if (ready && place.at === 'table') {
     const { playing } = place;
     screen = <MatchTable key={playing.id} {...playing} onAgain={() => newGame(playing.bots, settings)} onHome={home} />;
-  } else if (place.at === 'new') {
+  } else if (ready && place.at === 'new') {
     screen = (
       <NewGame
         settings={settings}
@@ -106,7 +106,7 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
         }}
       />
     );
-  } else if (place.at === 'settings') {
+  } else if (ready && place.at === 'settings') {
     screen = (
       <SettingsScreen
         language={settings.language ?? language}
@@ -117,7 +117,7 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
         }}
       />
     );
-  } else {
+  } else if (ready) {
     screen = (
       <Home
         canContinue={saved !== null}

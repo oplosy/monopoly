@@ -2,7 +2,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { makeState } from '@deal-city/engine/testing';
 import { describe, expect, it, vi } from 'vitest';
-import { button, handCard, openScene, settle, sheet, tap, tile } from './dom';
+import { button, handCard, openScene, sheet, tap, tile } from './dom';
 import { saved } from './table';
 
 describe('playing a card', () => {
