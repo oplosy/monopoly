@@ -1,6 +1,6 @@
 # Mobile app: design
 
-**Status:** Draft, awaiting the user's approval.
+**Status:** Approved by the user on 2026-12-24.
 **Date:** 2026-12-24
 **Summary:** A phone version of Deal City for Google Play and the App Store. The first release is an offline game against computer players, with a new table screen made for phones. It lives in this repository as `apps/mobile`, and new feature work moves there. The web game stays as it is.
 
