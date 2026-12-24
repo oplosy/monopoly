@@ -7,11 +7,11 @@
   --ribbon-2: #58d3ee;
   --font-display: 'Bricolage Grotesque', 'Arial Narrow', system-ui, sans-serif;
   --font-num: 'IBM Plex Mono', ui-monospace, monospace;
-  /* Variables, so a test can give the screen a notch. */
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
+  /* Capacitor's values first: older Android web views get env() wrong. Variables, so a test can give the screen a notch. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }

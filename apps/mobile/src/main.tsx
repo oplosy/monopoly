@@ -5,12 +5,14 @@ import { applyMotion } from '@deal-city/table-ui/motion';
 import '@deal-city/table-ui/motion/motion.css';
 import './app.css';
 import { Preferences } from '@capacitor/preferences';
+import { connectBack } from './native';
 import { createStore } from './store';
 import { phoneLanguage, setLanguage } from './words';
 
 // Before the first paint: the styles read the animation switch from <html data-motion>.
 applyMotion();
 setLanguage(phoneLanguage(navigator.language));
+connectBack();
 const store = createStore({
   get: async (key) => (await Preferences.get({ key })).value,
   set: (key, value) => Preferences.set({ key, value }),

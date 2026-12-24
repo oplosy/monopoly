@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { followPhoneMotion } from './calm';
 import { createLocalMatch, randomSeed, type LocalMatch, type LocalMatchOptions } from './match/local-match';
 import type { SavedMatch } from './match/types';
+import { followPresence, isNativeApp } from './native';
 import { Home, type Notice } from './screens/Home';
 import { HowTo } from './screens/HowTo';
 import { NewGame } from './screens/NewGame';
@@ -160,11 +161,7 @@ function MatchTable({ match, gate, ...rest }: Playing & Pick<PhoneTableProps, 'h
       ),
     [match],
   );
-  useEffect(() => {
-    const onVisibility = () => (document.hidden ? match.pause() : match.resume());
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, [match]);
+  useEffect(() => followPresence((here) => (here ? match.resume() : match.pause())), [match]);
   return (
     <PhoneStage match={match} gate={gate}>
       <PhoneTable seats={seats} log={log} onSend={match.send} hints={rest.hints} onAgain={rest.onAgain} onHome={rest.onHome} />
@@ -172,9 +169,9 @@ function MatchTable({ match, gate, ...rest }: Playing & Pick<PhoneTableProps, 'h
   );
 }
 
-/** Hides a phone browser's bars and holds it sideways, where the browser lets a page do so. */
+/** The installed app is always full screen. This hides a phone browser's bars and holds it sideways, where the browser lets a page do so. */
 function goFullScreen(): void {
-  if (!matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
+  if (isNativeApp() || !matchMedia('(pointer: coarse)').matches || document.fullscreenElement) return;
   const orientation = screen.orientation as ScreenOrientation & { lock?(to: string): Promise<void> };
   void document.documentElement
     .requestFullscreen?.({ navigationUI: 'hide' })
