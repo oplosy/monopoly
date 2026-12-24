@@ -19,6 +19,7 @@ export const EN: Words = {
     setOf: (color, n) => `${color} · set of ${n}`,
     deed: 'DISTRICT DEED',
     bankNote: 'DEAL CITY BANK',
+    backLines: ['DEAL', 'CITY'],
     wild: 'WILD',
     propertyWild: 'PROPERTY WILD',
     anyColor: 'Any color',

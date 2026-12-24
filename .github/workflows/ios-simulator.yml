@@ -49,11 +49,11 @@ jobs:
           xcrun simctl boot "$phone"
           xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$phone" dev.dealcity.preview
+          xcrun simctl launch "$phone" io.github.oplosy.deedcards
           sleep 20
           xcrun simctl io "$phone" screenshot "$RUNNER_TEMP/home.png"
           # Still running: it did not crash after starting.
-          xcrun simctl spawn "$phone" launchctl list | grep dev.dealcity.preview
+          xcrun simctl spawn "$phone" launchctl list | grep io.github.oplosy.deedcards
       - uses: actions/upload-artifact@v7
         with:
           name: iphone-home

@@ -15,6 +15,8 @@ export interface Words {
     setOf(color: string, n: number): string;
     deed: string;
     bankNote: string;
+    /** The game's name on the back of a card, in two short words. */
+    backLines: readonly [string, string];
     wild: string;
     propertyWild: string;
     anyColor: string;

@@ -8,6 +8,10 @@ const GOLD = '#F2C81F';
 
 export function CardBack({ className }: { className?: string }) {
   const patternId = useSvgId('skyline');
+  const lines = WORDS.card.backLines;
+  // Up to four letters at full size; longer names shrink to stay inside the oval.
+  const size = Math.round((32 * 4) / Math.max(4, ...lines.map((l) => l.length)));
+  const text = { x: W / 2, textAnchor: 'middle', fontFamily: FONT_DISPLAY, fontWeight: 800, fontSize: size, letterSpacing: (6 * size) / 32 } as const;
   return (
     <CardSvg label={WORDS.card.back} className={className}>
       <defs>
@@ -22,11 +26,11 @@ export function CardBack({ className }: { className?: string }) {
       <rect width={W} height={H} fill={`url(#${patternId})`} />
       <rect x={14} y={14} width={W - 28} height={H - 28} rx={10} fill="none" stroke={GOLD} strokeWidth={2} opacity={0.8} />
       <ellipse cx={W / 2} cy={H / 2} rx={88} ry={58} fill={NIGHT} stroke={GOLD} strokeWidth={3} />
-      <text x={W / 2} y={H / 2 - 6} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={32} letterSpacing={6} fill={PAPER}>
-        DEAL
+      <text {...text} y={H / 2 - 6} fill={PAPER}>
+        {lines[0]}
       </text>
-      <text x={W / 2} y={H / 2 + 28} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={800} fontSize={32} letterSpacing={6} fill={GOLD}>
-        CITY
+      <text {...text} y={H / 2 - 6 + size + 2} fill={GOLD}>
+        {lines[1]}
       </text>
     </CardSvg>
   );

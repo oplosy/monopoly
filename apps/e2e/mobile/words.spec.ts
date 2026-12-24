@@ -5,7 +5,7 @@ test.use({ viewport: { width: 740, height: 360 } });
 for (const lang of ['tr', 'en']) {
   test(`every word on every card has room (${lang})`, async ({ page }) => {
     await page.goto(`/?cards&lang=${lang}`);
-    await expect(page.locator('[data-card]')).toHaveCount(106);
+    await expect(page.locator('[data-card]')).toHaveCount(107);
     const problems = await page.evaluate(async () => {
       await document.fonts.ready;
       const found = new Set<string>();
@@ -30,6 +30,14 @@ for (const lang of ['tr', 'en']) {
             else if (!inside && x > 1 && x < a.r.width - 1 && y > 6) found.add(`"${a.text}" runs into a shape`);
           }
         });
+      }
+      const oval = document.querySelector('[data-card="back"] ellipse')!.getBoundingClientRect();
+      for (const t of document.querySelectorAll('[data-card="back"] text')) {
+        const r = t.getBoundingClientRect();
+        // The line box is taller than its capitals: measure at the capitals' height.
+        const [top, bottom] = [r.top + r.height * 0.22, r.bottom - r.height * 0.22];
+        const outside = [r.left, r.right].some((x) => [top, bottom].some((y) => Math.hypot((x - (oval.left + oval.right) / 2) / (oval.width / 2), (y - (oval.top + oval.bottom) / 2) / (oval.height / 2)) > 1));
+        if (outside) found.add(`"${t.textContent}" leaves the oval`);
       }
       return [...found];
     });
