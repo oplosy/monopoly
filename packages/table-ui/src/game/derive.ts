@@ -1,12 +1,13 @@
 import {
-  COLORS, HAND_LIMIT,
+  HAND_LIMIT,
   type Color, type GameView, type Pending, type PendingKind, type Player, type PropertyGroup, type PublicPlayer,
 } from '@deal-city/engine';
+import { WORDS } from '../words';
 import { cardName, type Names } from './log';
 
 /** Looks up nicknames, including players who have since left the room. */
 export function namesFrom(names: Readonly<Record<string, string>>): Names {
-  return (id) => names[id] ?? 'Unknown player';
+  return (id) => names[id] ?? WORDS.log.unknownPlayer;
 }
 
 /** The viewer as an engine Player, for the engine's payment and rent helpers. */
@@ -32,14 +33,10 @@ export function colorOf(player: { groups: readonly PropertyGroup[] }, cardId: st
   return player.groups.find((g) => g.cards.includes(cardId))?.color;
 }
 
-export const ACTION_TITLES: Record<PendingKind, string> = {
-  rent: 'Rent',
-  debtCollector: 'Debt Collector',
-  birthday: "It's My Birthday",
-  slyDeal: 'Sly Deal',
-  forcedDeal: 'Forced Deal',
-  dealBreaker: 'Deal Breaker',
-};
+/** The name of the card behind a pending action. */
+export function actionTitle(kind: PendingKind): string {
+  return kind === 'rent' ? WORDS.card.rent : WORDS.actions[kind].name;
+}
 
 export type Role =
   | { kind: 'respond'; pending: Pending }
@@ -70,20 +67,19 @@ export function describeAction(view: GameView, name: Names): string {
   const p = view.pending;
   if (!p) return '';
   const actor = name(p.actorId);
+  const card = (id: string | undefined) => (id ? cardName(id) : null);
   switch (p.kind) {
     case 'rent':
-      return `${actor} charges ${p.amount}M rent`;
     case 'debtCollector':
-      return `${actor} wants ${p.amount}M (Debt Collector)`;
     case 'birthday':
-      return `It's ${actor}'s birthday: ${p.amount}M from everyone`;
+      return WORDS.ask[p.kind](actor, p.amount);
     case 'slyDeal':
-      return `${actor} wants to steal ${p.targetCard ? cardName(p.targetCard) : 'a property'}`;
+      return WORDS.ask.slyDeal(actor, card(p.targetCard));
     case 'forcedDeal':
-      return `${actor} wants to swap ${p.myCard ? cardName(p.myCard) : 'a property'} for ${p.targetCard ? cardName(p.targetCard) : 'one of yours'}`;
+      return WORDS.ask.forcedDeal(actor, card(p.myCard), card(p.targetCard));
     case 'dealBreaker': {
       const group = view.players.flatMap((pl) => pl.groups).find((g) => g.id === p.targetGroup);
-      return `${actor} wants to take ${group ? `the complete ${COLORS[group.color].name} set` : 'a complete set'}`;
+      return WORDS.ask.dealBreaker(actor, group ? WORDS.colors[group.color].name : null);
     }
   }
 }

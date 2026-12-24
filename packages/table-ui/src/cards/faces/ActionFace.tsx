@@ -1,11 +1,11 @@
-import { ACTIONS } from '@deal-city/engine';
+import { WORDS } from '../../words';
 import { ACTION_ICONS, ICON_SCALE, ICON_SIZE } from '../icons';
 import { MEDALLION, PlayCard, type FaceProps } from '../parts';
 import { ACTION_FAMILY, FAMILY_COLORS } from '../theme';
 
 /** Action: the whole card in its family color, the icon in the medallion (spec 2026-09-26-card-type-legibility D2, D3). */
 export function ActionFace({ card, label, className }: FaceProps<'action'>) {
-  const meta = ACTIONS[card.action];
+  const meta = WORDS.actions[card.action];
   const color = FAMILY_COLORS[ACTION_FAMILY[card.action]];
   const size = ICON_SIZE * ICON_SCALE[card.action];
   const Icon = ACTION_ICONS[card.action];

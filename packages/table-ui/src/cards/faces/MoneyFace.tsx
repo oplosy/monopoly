@@ -1,3 +1,4 @@
+import { WORDS } from '../../words';
 import { CardSvg, H, ValueBadge, W, type FaceProps } from '../parts';
 import { FONT_DISPLAY, FONT_NUM, MONEY_TINTS } from '../theme';
 
@@ -20,7 +21,7 @@ export function MoneyFace({ card, label, className }: FaceProps<'money'>) {
         <tspan fontSize={24}>M</tspan>
       </text>
       <text x={W / 2} y={36} textAnchor="middle" fontFamily={FONT_DISPLAY} fontWeight={700} fontSize={10} letterSpacing={3} fill={tint.ink}>
-        DEAL CITY BANK
+        {WORDS.card.bankNote}
       </text>
       <ValueBadge value={card.value} />
       <g transform={`rotate(180 ${W / 2} ${H / 2})`}>
