@@ -17,7 +17,7 @@ Checked against the stores' help pages on 2026-12-24. The account's owner gives 
 | **Simulated gambling** | None | Nobody stakes anything on chance. The money on the cards is a score inside one game: it cannot be bought, won, kept or taken out. |
 | **Loot boxes, purchases** | None | Nothing is for sale. |
 | **Users talk to each other, or share content or location** | No | The opponents are the computer. |
-| **Contests, medical content, web browsing** | No | The only link opens the privacy policy in the phone's own browser. |
+| **Contests, medical content, web browsing** | No | The only links are on the privacy page: the policy on the web and the contact address, opened by the phone's own apps. |
 | **Government, news, health or finance app** | No | |
 | **Apple: encryption** | None that needs a declaration | `ITSAppUsesNonExemptEncryption` is false in `Info.plist`: the app has no encryption of its own. |
 | **Apple: content rights.** Third-party content? | Yes, with the rights to use it | Sounds are Kenney's CC0 packs and the typefaces are under the Open Font License (`CREDITS.md`). All pictures are drawn in code (`store/art/`, `packages/table-ui`). |
