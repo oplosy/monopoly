@@ -7,7 +7,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   {
     // The protocol entry point carries the zod schemas; the browser only needs its types and constants.
-    files: ['apps/web/src/**/*.{ts,tsx}', 'packages/table-ui/src/**/*.{ts,tsx}'],
+    files: ['apps/web/src/**/*.{ts,tsx}', 'apps/mobile/src/**/*.{ts,tsx}', 'packages/table-ui/src/**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/no-restricted-imports': [
         'error',

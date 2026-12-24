@@ -1,0 +1,76 @@
+/* The phone table. Card widths come from sizes.ts as --hand, --mine and --theirs; a card is 7:5. */
+.phone-table {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  grid-template: 'top top' auto 'say side' auto 'mine side' 1fr 'hand side' auto / minmax(0, 1fr) 120px;
+  column-gap: 8px;
+  padding: max(6px, var(--safe-top)) max(8px, var(--safe-right)) max(6px, var(--safe-bottom)) max(8px, var(--safe-left));
+  /* The wooden table, zoomed until its felt fills the screen. */
+  background: #0b2147 url('/table.jpg') center 44% / 150% auto no-repeat;
+  color: #fff;
+}
+.phone-table .card { display: block; width: 100%; height: auto; }
+.phone-table .empty { margin: auto 0; color: rgb(255 255 255 / 0.65); font-size: 13px; }
+
+/* ---------- Opponents ---------- */
+.top { grid-area: top; display: flex; gap: 8px; min-width: 0; }
+.menu { flex: none; width: 44px; height: 44px; padding: 0; display: grid; place-items: center; background: rgb(0 0 0 / 0.35); border: 0; border-radius: 12px; }
+.menu i { width: 20px; height: 14px; border-block: 3px solid #fff; position: relative; }
+.menu i::after { content: ''; position: absolute; inset: 2.5px 0 auto; height: 3px; background: #fff; }
+.opponent { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.chip {
+  display: flex; align-items: center; gap: 8px; min-width: 0; height: 44px; padding: 0 12px 0 4px;
+  border: 2px solid transparent; border-radius: 14px; background: rgb(0 0 0 / 0.35); color: #fff; text-align: left;
+}
+.opponent.is-active .chip { border-color: var(--gold); }
+.chip-avatar { flex: none; width: 36px; height: 36px; }
+.chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 16px; font-weight: 700; }
+.chip-facts { margin-left: auto; flex: none; font: 700 13px var(--font-num); }
+/* The padding leaves room for a complete set's gold ring, which a scrolling row would cut off. */
+.tiles { display: flex; gap: 5px; min-height: calc(var(--theirs) * 1.4 + 4px); padding: 2px; overflow-x: auto; scrollbar-width: none; }
+.tiles .tile { width: var(--theirs); }
+
+/* ---------- A color group as one card ---------- */
+.tile { position: relative; flex: none; padding: 0; border: 0; border-radius: 6%; background: none; }
+.tile-facts {
+  position: absolute; inset: auto 0 0; height: 58%; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 0 0 5px 5px; background: #fbf7ee; color: var(--ink); border: 1px solid var(--ink); border-top: 0;
+  font: 700 calc(15px * var(--k)) / 1.15 var(--font-num);
+}
+.tile-facts b { font-size: calc(17px * var(--k)); }
+.mine .tile-facts { font-size: calc(18px * var(--k)); }
+.mine .tile-facts b { font-size: calc(22px * var(--k)); }
+.tile.is-complete { box-shadow: 0 0 0 2px var(--gold); }
+.tile.is-complete .tile-facts { background: var(--gold); }
+.tile-buildings { position: absolute; bottom: 51%; right: 3px; display: flex; gap: 2px; }
+.tile-buildings i { width: 11px; height: 11px; border: 1.5px solid #fff; border-radius: 3px; background: #2e9e5b; }
+.tile-buildings .is-hotel { background: #d93a2b; }
+
+/* ---------- Me ---------- */
+.narrator { grid-area: say; margin: 0; height: 18px; font-size: 14px; line-height: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mine { grid-area: mine; display: flex; align-items: center; min-width: 0; padding: 3px; }
+.mine .tile { width: var(--mine); }
+.hand { grid-area: hand; display: flex; align-items: flex-end; justify-content: center; min-width: 0; min-height: calc(var(--hand) * 1.4); }
+.hand-card { flex: none; width: var(--hand); padding: 0; border: 0; border-radius: 6%; background: none; filter: drop-shadow(-2px 2px 3px rgb(0 0 0 / 0.3)); }
+.is-scrolling { justify-content: flex-start; overflow-x: auto; scrollbar-width: none; }
+
+/* ---------- The right edge ---------- */
+.side { grid-area: side; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding-top: 4px; }
+.piles { display: flex; justify-content: center; gap: 8px; }
+.pile { position: relative; width: var(--theirs); aspect-ratio: 5 / 7; border-radius: 4px; box-shadow: 0 0 0 1px rgb(255 255 255 / 0.25); }
+.pile b { position: absolute; inset: auto 0 2px; text-align: center; font: 700 13px var(--font-num); text-shadow: 0 0 3px #000, 0 0 3px #000; }
+.bank { display: flex; align-items: center; justify-content: space-between; height: 44px; padding: 0 12px; border: 2px solid rgb(255 255 255 / 0.3); border-radius: 12px; background: rgb(0 0 0 / 0.35); color: #fff; font-size: 14px; }
+.bank b { font: 700 18px var(--font-num); }
+.plays { display: flex; justify-content: center; gap: 6px; padding-bottom: 6px; }
+.plays i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--gold); opacity: 0.45; }
+.plays .is-left { background: var(--gold); opacity: 1; }
+.end-turn { width: 100%; height: 48px; padding: 0; border: 0; border-radius: 14px; background: var(--gold); color: #3b2a10; font-size: 17px; font-weight: 800; }
+.end-turn:disabled { opacity: 0.35; }
+
+/* The table needs width: held upright, the phone only asks to be turned. */
+.turn-phone { display: none; }
+@media (orientation: portrait) {
+  .phone-table { display: none; }
+  .turn-phone { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; padding: 24px; text-align: center; font-size: 22px; font-weight: 700; color: #fff; }
+}
