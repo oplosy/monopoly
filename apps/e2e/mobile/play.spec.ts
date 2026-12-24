@@ -91,7 +91,8 @@ for (const bots of [1, 2]) {
   });
 }
 
-test('a card dragged with a finger lands in the bank', async ({ page }) => {
+test('a card dragged with a finger lands in the bank', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'draws its touches with a Chrome command');
   await page.goto('/?scene=start');
   const box = async (selector: string) => {
     const b = (await page.locator(selector).boundingBox())!;

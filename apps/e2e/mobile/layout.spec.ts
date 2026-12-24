@@ -128,7 +128,8 @@ test('a short screen with a notch keeps clear of the gesture bar', async ({ page
   await expectFits(page, 844, 340, safe);
 });
 
-test('two fingers on the table do not zoom the page', async ({ page }) => {
+test('two fingers on the table do not zoom the page', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'draws its touches with a Chrome command');
   await openCrowded(page, 844, 390);
   const cdp = await page.context().newCDPSession(page);
   const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', gap: number) =>
