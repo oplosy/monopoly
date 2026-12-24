@@ -47,7 +47,7 @@ A pnpm monorepo:
 - `packages/bot`: the computer player; it sees only a `GameView`;
 - `apps/server`: Fastify and Socket.IO;
 - `apps/web`: React 19 with a Zustand store; the table is a 1920×1080 video stage (`src/scene/`, `src/tabletop/`), with `src/chat/` and `src/voice/` beside it;
-- `apps/mobile`: the phone app: the offline match and its saves (`src/match/`) and the landscape table (`src/table/`, words in `src/text.ts`). `pnpm --filter @deal-city/mobile phone` serves it on the local network at port 5180, with ready-made tables at `?scene=<name>` (`src/scenes.ts`, never in a normal build);
+- `apps/mobile`: the phone app: the offline match and its saves (`src/match/`) and the landscape table (`src/table/`). `pnpm --filter @deal-city/mobile phone` serves it on the local network at port 5180, with ready-made tables at `?scene=<name>` (`src/scenes.ts`, never in a normal build). Its words are in `src/words/` (English and Turkish), its screens in `src/screens/`, its saves in `src/store.ts`. `android/` and `ios/` are the Capacitor projects: `pnpm --filter @deal-city/mobile android` builds a debug APK on Windows (it needs JDK 21 in `JAVA_HOME` and the Android SDK in `ANDROID_HOME`), and `.github/workflows/ios-simulator.yml` builds the iPhone app on a pull request;
 - `apps/e2e`: Playwright, with `channel: 'chrome'` and seed 18 in test mode. The phone app has its own config, `playwright.mobile.config.ts`, with checks in `mobile/`; `pnpm e2e` runs both.
 
 Gates:
