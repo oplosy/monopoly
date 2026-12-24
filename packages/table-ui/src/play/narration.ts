@@ -1,6 +1,12 @@
+import type { GameEvent } from '@deal-city/engine';
 import { useEffect, useRef, useState } from 'react';
-import { namesFrom, describeEvent } from '@deal-city/table-ui/game';
-import type { LogEntry } from '../store/game-store';
+import { namesFrom } from '../game/derive';
+import { describeEvent } from '../game/log';
+
+export interface LogEntry {
+  id: number;
+  event: GameEvent;
+}
 
 /** How long each narrated line stays up. */
 export const LINE_MS = 2500;

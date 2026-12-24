@@ -43,12 +43,12 @@ These are the project's standing rules. Every session, local or cloud, follows t
 A pnpm monorepo:
 - `packages/engine`: the rules;
 - `packages/protocol`: the socket contract;
-- `packages/table-ui`: cards, avatars, motion, audio and game helpers shared by web and mobile (their tests are in `apps/web/test`);
+- `packages/table-ui`: cards, avatars, motion, audio, game helpers and what a tap or drop means (`src/play/`), shared by web and mobile (their tests are in `apps/web/test`);
 - `packages/bot`: the computer player; it sees only a `GameView`;
 - `apps/server`: Fastify and Socket.IO;
 - `apps/web`: React 19 with a Zustand store; the table is a 1920×1080 video stage (`src/scene/`, `src/tabletop/`), with `src/chat/` and `src/voice/` beside it;
-- `apps/mobile`: the phone app; so far the offline match and its saves (`src/match/`), no screens yet;
-- `apps/e2e`: Playwright, with `channel: 'chrome'` and seed 18 in test mode.
+- `apps/mobile`: the phone app: the offline match and its saves (`src/match/`) and the landscape table (`src/table/`, words in `src/text.ts`). `pnpm --filter @deal-city/mobile phone` serves it on the local network at port 5180, with ready-made tables at `?scene=<name>` (`src/scenes.ts`, never in a normal build);
+- `apps/e2e`: Playwright, with `channel: 'chrome'` and seed 18 in test mode. The phone app has its own config, `playwright.mobile.config.ts`, with checks in `mobile/`; `pnpm e2e` runs both.
 
 Gates:
 ```

@@ -21,6 +21,8 @@ export interface LocalMatchOptions {
   onSave?(save: SavedMatch | null): void;
   /** Resolves when the screen has finished animating. */
   whenIdle?(): Promise<void>;
+  /** Multiplies the bots' pauses; browser checks play faster. */
+  pace?: number;
   /** A number in [0, 1), as Math.random. */
   random?(): number;
 }
@@ -29,7 +31,7 @@ export interface LocalMatchOptions {
  * A match played on this device: it owns the full state and plays the server's part. The screen only
  * gets the human player's view, and a bot only its own.
  */
-export function createLocalMatch({ from, onSave, whenIdle = async () => undefined, random = Math.random }: LocalMatchOptions): LocalMatch {
+export function createLocalMatch({ from, onSave, whenIdle = async () => undefined, pace = 1, random = Math.random }: LocalMatchOptions): LocalMatch {
   const { seats } = from;
   const humans = seats.filter((s) => !s.bot);
   if (humans.length !== 1) throw new Error('a local match needs exactly one human seat');
@@ -38,6 +40,9 @@ export function createLocalMatch({ from, onSave, whenIdle = async () => undefine
   let state: GameState = 'state' in from ? from.state : createGame(seats.map((s) => s.playerId), from.seed).state;
   let paused = false;
   let left = false;
+  /** Updates the listeners have not heard yet, and whether they are being told. */
+  const news: MatchUpdate[] = [];
+  let telling = false;
   /** The bot move being waited for. Replacing it calls the move off. */
   let thinking: object | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -63,7 +68,7 @@ export function createLocalMatch({ from, onSave, whenIdle = async () => undefine
       const id = waitingBot();
       if (id) botMove(id);
       else void think();
-    }, THINK_MS + THINK_EXTRA_MS * random());
+    }, pace * (THINK_MS + THINK_EXTRA_MS * random()));
   }
 
   function botMove(id: string): void {
@@ -78,14 +83,27 @@ export function createLocalMatch({ from, onSave, whenIdle = async () => undefine
     if (result.ok) accept(result);
   }
 
+  /** Delivers updates in order, even when a listener answers one with another move, or leaves. */
+  function tell(): void {
+    if (telling) return;
+    telling = true;
+    for (let next = news.shift(); next; next = news.shift()) {
+      const current = next;
+      for (const listener of [...listeners]) {
+        if (!left) safely('showing a move', () => listener(current));
+      }
+    }
+    telling = false;
+  }
+
   function accept(result: Extract<ApplyResult, { ok: true }>): void {
     state = result.state;
     // A new move on screen: a bot already thinking starts over, so its move does not overlap this one.
     stopThinking();
     void think();
     safely('saving', save);
-    const news = update(result.events);
-    for (const listener of [...listeners]) safely('showing a move', () => listener(news));
+    news.push(update(result.events));
+    tell();
   }
 
   if (!('state' in from)) safely('saving', save);

@@ -5,7 +5,7 @@ import { discardJitter } from '../scene/geometry';
 import type { PlaneRect } from '../scene/layout';
 import { useLayout } from '../scene/layout-context';
 import { fitTableau } from '../scene/tableau-fit';
-import { useTableInteraction } from './interaction';
+import { useTableInteraction } from '@deal-city/table-ui/play';
 import { dropClass, useDropState } from './drag';
 import { TableCard } from './TableCard';
 

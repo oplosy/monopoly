@@ -32,6 +32,13 @@ describe('createAudioManager', () => {
     expect(fetchSound).toHaveBeenCalledWith('/ambience/terrace.mp3');
   });
 
+  it('asks for no ambience where the app has none', async () => {
+    const f = fakeAudioDeps();
+    createAudioManager({ ...f.deps, ambienceUrl: null }).unlock();
+    await flushAudio();
+    expect(f.fetchSound).toHaveBeenCalledTimes(Object.values(SAMPLES).flat().length);
+  });
+
   it("plays a sample through its cue's gain and the master volume", async () => {
     const { audio, fake } = await unlocked();
     audio.play('coin');

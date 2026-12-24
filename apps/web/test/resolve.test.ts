@@ -1,7 +1,7 @@
 import { legalIntentsForView, viewFor, type GameState } from '@deal-city/engine';
 import { describe, expect, it, vi } from 'vitest';
 import { myRole } from '@deal-city/table-ui/game';
-import { resolveInteraction, type ResolveInput } from '../src/tabletop/resolve';
+import { resolveInteraction, type ResolveInput } from '@deal-city/table-ui/play';
 import { play } from './fixtures';
 
 function resolve(state: GameState, me: string, extra: Partial<Omit<ResolveInput, 'view' | 'legal' | 'role' | 'actions'>> = {}) {

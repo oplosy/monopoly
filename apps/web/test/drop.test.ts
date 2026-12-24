@@ -1,7 +1,7 @@
 import { legalIntentsForView, viewFor } from '@deal-city/engine';
 import { makeState, type StateSpec } from '@deal-city/engine/testing';
 import { describe, expect, it } from 'vitest';
-import { dropZones, resolveDrop } from '../src/tabletop/drop';
+import { dropZones, resolveDrop } from '@deal-city/table-ui/play';
 
 function table(spec: StateSpec) {
   const view = viewFor(makeState(spec), 'p1');

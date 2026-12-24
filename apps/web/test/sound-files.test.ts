@@ -2,10 +2,11 @@ import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { SAMPLES } from '@deal-city/table-ui/audio';
 
-const dir = new URL('../public/sounds/', import.meta.url);
 const stems = [...new Set(Object.values(SAMPLES).flat())];
 
-describe('the sound files', () => {
+describe.each(['web', 'mobile'])('the sound files of apps/%s', (app) => {
+  const dir = new URL(`../../${app}/public/sounds/`, import.meta.url);
+
   it('ship every sample the cues use, as Ogg and as MP3', () => {
     for (const stem of stems) {
       for (const ext of ['ogg', 'mp3']) expect(existsSync(new URL(`${stem}.${ext}`, dir)), `${stem}.${ext}`).toBe(true);

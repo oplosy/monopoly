@@ -143,6 +143,29 @@ describe('a bot thinking', () => {
     expect(updates).toHaveLength(2);
   });
 
+  it('tells every listener of moves in order, though one answers a move with another', async () => {
+    const state = makeState({ players: [{ id: 'me', hand: ['money-1-1', 'money-1-2'] }, { id: 'bora' }] });
+    const match = createLocalMatch({ from: saved(state) });
+    match.subscribe((u) => {
+      if (u.view.hand.includes('money-1-2')) void match.send({ type: 'playToBank', card: 'money-1-2' });
+    });
+    const versions: number[] = [];
+    match.subscribe((u) => versions.push(u.view.version));
+    await match.send({ type: 'playToBank', card: 'money-1-1' });
+    expect(versions).toHaveLength(2);
+    expect(versions[0]).toBeLessThan(versions[1]!);
+  });
+
+  it('tells nobody more once a listener leaves', async () => {
+    const state = makeState({ players: [{ id: 'me', hand: ['money-1-1'] }, { id: 'bora' }] });
+    const match = createLocalMatch({ from: saved(state) });
+    match.subscribe(() => match.leave());
+    const late = vi.fn();
+    match.subscribe(late);
+    await match.send({ type: 'playToBank', card: 'money-1-1' });
+    expect(late).not.toHaveBeenCalled();
+  });
+
   it('goes silent after leave', async () => {
     const { match, updates, saves } = openTable(saved(borasTurn()));
     await vi.advanceTimersByTimeAsync(1000);
