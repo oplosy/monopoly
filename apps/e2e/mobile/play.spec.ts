@@ -31,7 +31,7 @@ for (const bots of [1, 2]) {
     test.setTimeout(170_000);
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    page.on('console', (m) => m.type() === 'error' && errors.push(`${m.text()} ${m.location().url}`));
     await page.setViewportSize({ width: 740, height: 360 });
     await page.goto('/?seed=18&fast=1');
     await page.getByRole('button', { name: bots === 1 ? '1 opponent' : '2 opponents' }).tap();
@@ -53,3 +53,24 @@ for (const bots of [1, 2]) {
     expect(errors).toEqual([]);
   });
 }
+
+test('a card dragged with a finger lands in the bank', async ({ page }) => {
+  await page.goto('/?scene=start');
+  const box = async (selector: string) => {
+    const b = (await page.locator(selector).boundingBox())!;
+    return { x: b.x + b.width / 2, y: b.y + b.height / 2 };
+  };
+  const from = await box('.hand-card[data-card="money-2-1"]');
+  const to = await box('.bank');
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at?: { x: number; y: number }) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+  await touch('touchStart', from);
+  for (let i = 1; i <= 10; i++) await touch('touchMove', { x: from.x + ((to.x - from.x) * i) / 10, y: from.y + ((to.y - from.y) * i) / 10 });
+  await expect(page.locator('.side.is-over')).toBeVisible();
+  await page.screenshot({ path: 'test-results/drag.png' });
+  await touch('touchEnd');
+  await expect(page.getByRole('button', { name: 'Your bank, 2M' })).toBeVisible();
+  await expect(page.locator('.drag-ghost')).toHaveCount(0);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+});

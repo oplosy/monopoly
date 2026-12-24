@@ -2,12 +2,13 @@ import { legalIntentsForView, totalValue, type Intent, type PropertyGroup } from
 import {
   cardName, myRole, namesFrom, opponentsInOrder, playBlocker, playOptions,
 } from '@deal-city/table-ui/game';
-import { resolveInteraction, useKeyedSelection, useNarration, type Aim, type LogEntry } from '@deal-city/table-ui/play';
+import { resolveInteraction, startOption, useKeyedSelection, useNarration, type Aim, type LogEntry } from '@deal-city/table-ui/play';
 import { useCallback, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { MatchUpdate, SendResult } from '../match/types';
 import { TEXT } from '../text';
 import { groupTargets } from './aim';
 import { Hand } from './Hand';
+import { DragGhost, phoneDrop, phoneZones, useHandDrag } from './hand-drag';
 import { useScreen } from './measure';
 import { MyGroups } from './MyGroups';
 import { Opponent } from './Opponent';
@@ -32,7 +33,8 @@ interface Props {
 
 /** What I opened. Its contents always come from the current view, so an open sheet never offers a stale move. */
 type Open =
-  | { sheet: 'card'; card: string }
+  /** `zone` is where the card was dropped: only the plays that fit it are offered. */
+  | { sheet: 'card'; card: string; zone?: string }
   | { sheet: 'group'; group: string }
   | { sheet: 'player'; player: string }
   | { sheet: 'menu' }
@@ -74,6 +76,20 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
     setOpen(null);
     setAimed({ version: view.version, aim: { prompt, card, choices: new Map(choices) } });
   };
+  const drag = useHandDrag({
+    enabled: !aim && !open,
+    version: view.version,
+    zonesFor: (card) => phoneZones(legal, card, view),
+    onDrop: (card, zone) => {
+      const drop = phoneDrop(legal, card, zone, view);
+      if (drop.kind === 'none') return false;
+      if (drop.kind === 'send') send(drop.intent);
+      else if (drop.options.length > 1 || !startOption(drop.options[0]!, { send, aimAt: aimAt(card) })) {
+        setOpen({ sheet: 'card', card, zone: zone! });
+      }
+      return drop.kind === 'send';
+    },
+  });
   const interaction = resolveInteraction({
     view, legal, role, aim,
     selected: open?.sheet === 'card' ? { zone: 'hand', card: open.card } : null,
@@ -138,9 +154,12 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
     // A new answer is a new sheet, so a tap meant for the last one cannot land on it.
     sheet = <ActionSheet key={view.version} view={view} legal={legal} name={name} cancelledBy={role.kind === 'counter' ? role.targets : []} onSend={send} />;
   } else if (open?.sheet === 'card' && view.hand.includes(open.card)) {
+    const drop = open.zone ? phoneDrop(legal, open.card, open.zone, view) : null;
+    const options = drop?.kind === 'choose' ? drop.options : playOptions(legal, open.card);
     sheet = (
       <PlaySheet
-        key={`${open.card}:${view.version}`} card={open.card} options={playOptions(legal, open.card)} view={view} name={name}
+        key={`${open.card}:${view.version}`} card={open.card} options={options} view={view} name={name}
+        initialOpen={drop && options.length === 1 ? options[0]!.kind : null}
         onClose={close} send={send} aimAt={aimAt(open.card)}
       />
     );
@@ -179,7 +198,7 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
         </button>
         {opponentsInOrder(view).map((p) => (
           <Opponent
-            key={p.id} player={p} seat={seatOf(p.id)} active={p.id === active} aim={aim}
+            key={p.id} player={p} seat={seatOf(p.id)} active={p.id === active} aim={aim} drag={drag.state}
             onOpen={() => setOpen({ sheet: 'player', player: p.id })} onGroup={onGroup}
           />
         ))}
@@ -187,11 +206,12 @@ export function PhoneTable({ update, log, onSend, onNewGame }: Props) {
       <p className="narrator" role="status">
         {refused === view.version ? TEXT.refused : (line ?? heading)}
       </p>
-      <MyGroups groups={me.groups} cardW={sizes.mine} aim={aim} onGroup={onGroup} />
-      <Hand cards={view.hand} cardW={sizes.hand} me={view.me} interaction={interaction} />
+      <MyGroups groups={me.groups} cardW={sizes.mine} aim={aim} drag={drag.state} onGroup={onGroup} />
+      <Hand cards={view.hand} cardW={sizes.hand} me={view.me} interaction={interaction} drag={drag} />
+      {drag.state && <DragGhost drag={drag.state} />}
       <SideColumn
         deckCount={view.deckCount} discard={view.discard} bank={me.bank} myTurn={myTurn} playsLeft={view.turn.playsLeft}
-        onBank={() => setOpen({ sheet: 'player', player: view.me })} action={action}
+        drag={drag.state} onBank={() => setOpen({ sheet: 'player', player: view.me })} action={action}
       />
       {aim && (
         <div className="aim">

@@ -5,6 +5,7 @@ import type { MatchSeat } from '../match/types';
 import { TEXT } from '../text';
 import { groupTargets } from './aim';
 import { GroupTile } from './GroupTile';
+import { zoneClass, type DragState } from './hand-drag';
 import { byColor } from './order';
 
 interface Props {
@@ -12,16 +13,21 @@ interface Props {
   seat: MatchSeat;
   active: boolean;
   aim: Aim | null;
+  drag: DragState | null;
   onOpen(): void;
   onGroup(group: PropertyGroup): void;
 }
 
 /** An opponent: who they are, what they hold, and their groups. */
-export function Opponent({ player, seat, active, aim, onOpen, onGroup }: Props) {
+export function Opponent({ player, seat, active, aim, drag, onOpen, onGroup }: Props) {
   const bank = totalValue(player.bank);
   const pick = aim?.choices.get(targetKey('player', player.id));
   return (
-    <section className={active ? 'opponent is-active' : 'opponent'} aria-label={TEXT.whose(seat.name)}>
+    <section
+      className={`opponent${active ? ' is-active' : ''}${zoneClass(drag, `player:${player.id}`)}`}
+      data-drop={`player:${player.id}`}
+      aria-label={TEXT.whose(seat.name)}
+    >
       <button type="button" className={pick ? 'chip is-target' : 'chip'} onClick={pick ?? onOpen} aria-label={TEXT.opponent(seat.name, player.handCount, bank)}>
         <Avatar index={seat.avatar} className="chip-avatar" />
         <span className="chip-name">{seat.name}</span>

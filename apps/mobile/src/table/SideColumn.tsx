@@ -1,6 +1,7 @@
 import { PLAYS_PER_TURN, totalValue } from '@deal-city/engine';
 import { CardBack, CardFace } from '@deal-city/table-ui/cards';
 import { TEXT } from '../text';
+import { zoneClass, type DragState } from './hand-drag';
 
 interface Props {
   deckCount: number;
@@ -8,17 +9,18 @@ interface Props {
   bank: readonly string[];
   myTurn: boolean;
   playsLeft: number;
+  drag: DragState | null;
   onBank(): void;
   /** The large button: End turn, or Discard while I hold too many cards. */
   action: { label: string; disabled: boolean; run(): void };
 }
 
 /** The right edge: the piles, my bank, and what is left of my turn. */
-export function SideColumn({ deckCount, discard, bank, myTurn, playsLeft, onBank, action }: Props) {
+export function SideColumn({ deckCount, discard, bank, myTurn, playsLeft, drag, onBank, action }: Props) {
   const top = discard.at(-1);
   const total = totalValue(bank);
   return (
-    <aside className="side">
+    <aside className={`side${zoneClass(drag, 'bank')}`} data-drop="bank">
       <div className="piles">
         <div className="pile" role="img" aria-label={TEXT.deck(deckCount)}>
           {deckCount > 0 && <CardBack className="card" />}

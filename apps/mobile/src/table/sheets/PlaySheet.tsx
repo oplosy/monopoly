@@ -23,7 +23,8 @@ export function PlaySheet({ card, options, view, name, initialOpen = null, onClo
   const [open, setOpen] = useState<PlayKind | null>(initialOpen);
   const opened = options.find((o) => o.kind === open);
   const reason = playBlocker(view, options);
-  const back = () => setOpen(null);
+  // A drop opened its question directly: going back leaves the card.
+  const back = initialOpen ? onClose : () => setOpen(null);
   return (
     <Sheet label={TEXT.play(cardName(card))} onClose={onClose} className="play-sheet">
       <CardFace id={card} className="card big-card" />
