@@ -1,4 +1,4 @@
-package dev.dealcity.preview;
+package io.github.oplosy.deedcards;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

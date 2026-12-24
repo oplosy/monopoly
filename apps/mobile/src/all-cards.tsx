@@ -1,5 +1,5 @@
 import { CARDS } from '@deal-city/engine';
-import { CardFace } from '@deal-city/table-ui/cards';
+import { CardBack, CardFace } from '@deal-city/table-ui/cards';
 
 /** Every card at its drawn size, for the scenes build: checks measure its words here. */
 export function AllCards() {
@@ -10,6 +10,9 @@ export function AllCards() {
           <CardFace id={c.id} />
         </div>
       ))}
+      <div data-card="back" style={{ width: 250 }}>
+        <CardBack />
+      </div>
     </main>
   );
 }

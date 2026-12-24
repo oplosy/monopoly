@@ -8,6 +8,7 @@ import { followPresence, isNativeApp } from './native';
 import { Home, type Notice } from './screens/Home';
 import { HowTo } from './screens/HowTo';
 import { NewGame } from './screens/NewGame';
+import { Privacy } from './screens/Privacy';
 import { Settings as SettingsScreen } from './screens/Settings';
 import { HINT_IDS, type HintId } from './hints';
 import { newSeats, shownSeats } from './seats';
@@ -26,7 +27,7 @@ interface Playing {
   gate: IdleGate;
   bots: 1 | 2;
 }
-type Place = { at: 'home' | 'new' | 'howTo' | 'settings' } | { at: 'table'; playing: Playing };
+type Place = { at: 'home' | 'new' | 'howTo' | 'settings' | 'privacy' } | { at: 'table'; playing: Playing };
 let nextId = 0;
 
 export interface AppProps {
@@ -119,6 +120,7 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
       <SettingsScreen
         language={settings.language ?? language}
         {...hintsAgain}
+        onPrivacy={() => setPlace({ at: 'privacy' })}
         onBack={home}
         onLanguage={(next) => {
           setLanguage(next);
@@ -126,6 +128,8 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
         }}
       />
     );
+  } else if (ready && place.at === 'privacy') {
+    screen = <Privacy language={settings.language ?? language} onBack={() => setPlace({ at: 'settings' })} />;
   } else if (ready) {
     screen = (
       <Home

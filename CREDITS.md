@@ -24,4 +24,4 @@ The phone app runs on Capacitor (https://capacitorjs.com), copyright Drifty Co.,
 
 ## Art
 
-All card art, characters and scenery are drawn in code as SVG and are original to Deal City.
+All card art, characters and scenery are drawn in code as SVG and are original to Deal City. So are the phone app's icon and table (`apps/mobile/store/art/`).

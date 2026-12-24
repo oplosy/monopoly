@@ -19,6 +19,58 @@ const MINE = [
   { color: 'pink' as const, cards: ['prop-pink-1', 'wild-pink-orange-1'] },
 ];
 
+const FULL_HAND = [
+  'act-dealBreaker-1', 'act-slyDeal-1', 'act-justSayNo-1', 'rent-any-1', 'rent-red-yellow-1', 'act-doubleRent-1',
+  'act-passGo-1', 'wild-any-1', 'wild-pink-orange-2', 'prop-red-3', 'act-birthday-1', 'money-10-1',
+];
+/** All sets begun, all banks filled. */
+const crowded = (hand: string[]) =>
+  makeState({
+    players: [
+      {
+        id: 'me',
+        hand,
+        bank: ['money-5-1', 'money-4-1', 'money-3-1', 'money-2-1', 'money-1-1', 'money-1-2'],
+        groups: [
+          { color: 'brown', cards: ['prop-brown-1', 'prop-brown-2'], house: 'act-house-1', hotel: 'act-hotel-1' },
+          { color: 'lightBlue', cards: ['prop-lightBlue-1'] },
+          { color: 'red', cards: ['prop-red-1', 'wild-red-yellow-1'] },
+          { color: 'yellow', cards: ['prop-yellow-1'] },
+          { color: 'green', cards: ['prop-green-1'] },
+          { color: 'railroad', cards: ['prop-railroad-1', 'prop-railroad-2'] },
+          { color: 'utility', cards: ['prop-utility-1'] },
+        ],
+      },
+      {
+        id: 'bora',
+        hand: ['money-1-3', 'money-1-4', 'money-1-5', 'money-1-6', 'money-2-2'],
+        bank: ['money-5-2', 'money-4-2', 'money-3-2'],
+        groups: [
+          { color: 'pink', cards: ['prop-pink-1', 'wild-pink-orange-1'] },
+          { color: 'orange', cards: ['prop-orange-1', 'prop-orange-2', 'prop-orange-3'] },
+          { color: 'red', cards: ['prop-red-2'] },
+          { color: 'green', cards: ['prop-green-2'] },
+          { color: 'darkBlue', cards: ['prop-darkBlue-1'] },
+          { color: 'railroad', cards: ['prop-railroad-3'] },
+        ],
+      },
+      {
+        id: 'cleo',
+        hand: ['money-2-3', 'money-2-4', 'money-2-5'],
+        bank: ['money-4-3'],
+        groups: [
+          { color: 'lightBlue', cards: ['prop-lightBlue-2', 'prop-lightBlue-3'] },
+          { color: 'pink', cards: ['prop-pink-2'] },
+          { color: 'yellow', cards: ['prop-yellow-2', 'prop-yellow-3'] },
+          { color: 'darkBlue', cards: ['prop-darkBlue-2'] },
+          { color: 'railroad', cards: ['prop-railroad-4'] },
+          { color: 'utility', cards: ['prop-utility-2'] },
+        ],
+      },
+    ],
+    discard: ['rent-any-2'],
+  });
+
 const SCENES = {
   start: () =>
     makeState({
@@ -27,55 +79,10 @@ const SCENES = {
         { id: 'bora', hand: ['money-1-2', 'money-1-3', 'money-1-4', 'money-1-5', 'money-1-6'] },
       ],
     }),
-  crowded: () =>
-    makeState({
-      players: [
-        {
-          id: 'me',
-          hand: [
-            'act-dealBreaker-1', 'act-slyDeal-1', 'act-justSayNo-1', 'rent-any-1', 'rent-red-yellow-1', 'act-doubleRent-1',
-            'act-passGo-1', 'wild-any-1', 'wild-pink-orange-2', 'prop-red-3', 'act-birthday-1', 'money-10-1',
-          ],
-          bank: ['money-5-1', 'money-4-1', 'money-3-1', 'money-2-1', 'money-1-1', 'money-1-2'],
-          groups: [
-            { color: 'brown', cards: ['prop-brown-1', 'prop-brown-2'], house: 'act-house-1', hotel: 'act-hotel-1' },
-            { color: 'lightBlue', cards: ['prop-lightBlue-1'] },
-            { color: 'red', cards: ['prop-red-1', 'wild-red-yellow-1'] },
-            { color: 'yellow', cards: ['prop-yellow-1'] },
-            { color: 'green', cards: ['prop-green-1'] },
-            { color: 'railroad', cards: ['prop-railroad-1', 'prop-railroad-2'] },
-            { color: 'utility', cards: ['prop-utility-1'] },
-          ],
-        },
-        {
-          id: 'bora',
-          hand: ['money-1-3', 'money-1-4', 'money-1-5', 'money-1-6', 'money-2-2'],
-          bank: ['money-5-2', 'money-4-2', 'money-3-2'],
-          groups: [
-            { color: 'pink', cards: ['prop-pink-1', 'wild-pink-orange-1'] },
-            { color: 'orange', cards: ['prop-orange-1', 'prop-orange-2', 'prop-orange-3'] },
-            { color: 'red', cards: ['prop-red-2'] },
-            { color: 'green', cards: ['prop-green-2'] },
-            { color: 'darkBlue', cards: ['prop-darkBlue-1'] },
-            { color: 'railroad', cards: ['prop-railroad-3'] },
-          ],
-        },
-        {
-          id: 'cleo',
-          hand: ['money-2-3', 'money-2-4', 'money-2-5'],
-          bank: ['money-4-3'],
-          groups: [
-            { color: 'lightBlue', cards: ['prop-lightBlue-2', 'prop-lightBlue-3'] },
-            { color: 'pink', cards: ['prop-pink-2'] },
-            { color: 'yellow', cards: ['prop-yellow-2', 'prop-yellow-3'] },
-            { color: 'darkBlue', cards: ['prop-darkBlue-2'] },
-            { color: 'railroad', cards: ['prop-railroad-4'] },
-            { color: 'utility', cards: ['prop-utility-2'] },
-          ],
-        },
-      ],
-      discard: ['rent-any-2'],
-    }),
+  /** More cards than a turn can start with: the layout must hold them. */
+  crowded: () => crowded(FULL_HAND),
+  /** The store pictures' table: seven cards kept, two drawn. */
+  busy: () => crowded(FULL_HAND.filter((id) => !['rent-red-yellow-1', 'wild-any-1', 'act-birthday-1'].includes(id))),
   attacked: () => step(debt(['act-justSayNo-1', 'money-1-1']), 'bora', { type: 'playDebtCollector', card: 'act-debtCollector-1', target: 'me' }),
   // Without a cancel card there is nothing to answer: I owe at once.
   pay: () => step(debt(['money-1-1']), 'bora', { type: 'playDebtCollector', card: 'act-debtCollector-1', target: 'me' }),

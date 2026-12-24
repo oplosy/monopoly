@@ -6,6 +6,7 @@ on:
     paths:
       - 'apps/mobile/**'
       - 'packages/**'
+      - 'apps/e2e/**'
       - 'pnpm-lock.yaml'
       - '.github/workflows/ios-simulator.yml'
   workflow_dispatch:
@@ -42,19 +43,47 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
-      - name: Start the app and take a picture
+          # The App Store refuses an app that saves settings without saying why.
+          plutil -lint build/Build/Products/Debug-iphonesimulator/App.app/PrivacyInfo.xcprivacy
+      - name: Start the app in both languages and take pictures
         working-directory: apps/mobile/ios/App
         run: |
           phone=$(xcrun simctl list devices available --json | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
           xcrun simctl boot "$phone"
           xcrun simctl bootstatus "$phone" -b
           xcrun simctl install "$phone" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$phone" dev.dealcity.preview
-          sleep 20
-          xcrun simctl io "$phone" screenshot "$RUNNER_TEMP/home.png"
-          # Still running: it did not crash after starting.
-          xcrun simctl spawn "$phone" launchctl list | grep dev.dealcity.preview
+          mkdir "$RUNNER_TEMP/home"
+          for language in en tr; do
+            xcrun simctl launch --terminate-running-process "$phone" io.github.oplosy.deedcards -AppleLanguages "($language)"
+            sleep 15
+            xcrun simctl io "$phone" screenshot "$RUNNER_TEMP/home/$language.png"
+            # Still running: it did not crash after starting.
+            xcrun simctl spawn "$phone" launchctl list | grep io.github.oplosy.deedcards
+          done
       - uses: actions/upload-artifact@v7
         with:
           name: iphone-home
-          path: ${{ runner.temp }}/home.png
+          path: ${{ runner.temp }}/home
+
+  # The app runs in Apple's browser engine: the table is played there too.
+  play:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install WebKit
+        working-directory: apps/e2e
+        run: pnpm exec playwright install webkit
+      - name: Play the phone table
+        working-directory: apps/e2e
+        env:
+          WEBKIT: '1'
+        run: pnpm exec playwright test -c playwright.mobile.config.ts --project=webkit

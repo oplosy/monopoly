@@ -59,7 +59,7 @@ export const text = {
   sound: 'Sound',
   animations: 'Animations',
   opponents: (n: number) => `${n} opponent${n === 1 ? '' : 's'}`,
-  title: 'Deal City',
+  title: 'Deed Rush',
   yourTurn: 'Your turn',
   theirTurn: (name: string) => `${name}'s turn`,
   hints: {
@@ -104,6 +104,7 @@ export const text = {
 /** The web game's English with card names of our own (spec §8). */
 export const words: Words = {
   ...WEB,
+  card: { ...WEB.card, bankNote: 'CITY BANK', backLines: ['DEED', 'RUSH'] },
   actions: {
     ...WEB.actions,
     dealBreaker: { ...WEB.actions.dealBreaker, name: 'Set Raid' },

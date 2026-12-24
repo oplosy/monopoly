@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
-import { screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { CARDS } from '@deal-city/engine';
-import { NAME_WRAP, RULE_WRAP, TITLE_WRAP, wrapLines } from '@deal-city/table-ui/cards';
+import { CardBack, NAME_WRAP, RULE_WRAP, TITLE_WRAP, wrapLines } from '@deal-city/table-ui/cards';
 import { WORDS, colorNames, setWords, EN as WEB, upper } from '@deal-city/table-ui/words';
-import { LANGUAGES, phoneLanguage, setLanguage, type Language } from '../src/words';
+import { LANGUAGES, TEXT, phoneLanguage, setLanguage, type Language } from '../src/words';
 import { button, openScene } from './dom';
 
 afterEach(() => {
@@ -27,6 +27,7 @@ function safe(fn: (...a: unknown[]) => string, first: unknown, path: string): [s
   }
 }
 const BORROWED = /[Mm]onopoly|[Hh]asbro|Deal Breaker|Just Say No|Sly Deal|Forced Deal|Debt Collector|[Bb]irthday|Double The Rent/;
+const NAME = { en: 'Deed Rush', tr: 'Tapu Kapmaca' };
 
 describe.each<Language>(['en', 'tr'])('%s', (language) => {
   it('has every word, and none of another game', () => {
@@ -34,7 +35,14 @@ describe.each<Language>(['en', 'tr'])('%s', (language) => {
     const keys = (all: typeof own) => [...new Set(all.map(([path]) => path))].sort();
     expect(keys(own)).toEqual(keys(entries(LANGUAGES.en)));
     expect(own.filter(([, text]) => !text.trim())).toEqual([]);
-    expect(own.filter(([, text]) => BORROWED.test(text))).toEqual([]);
+    expect(own.filter(([, text]) => BORROWED.test(text) || /deal city/i.test(text))).toEqual([]);
+  });
+
+  it('carries its own name, also on the back of a card', () => {
+    setLanguage(language);
+    expect(TEXT.title).toBe(NAME[language]);
+    const { container } = render(<CardBack />);
+    expect([...container.querySelectorAll('text')].map((t) => t.textContent)).toEqual(upper(NAME[language]).split(' '));
   });
 
   it('reads well about a player called "You"', () => {

@@ -7,14 +7,21 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// The upload key and its passwords stay outside the repository, which is public.
+def uploadKeyFile = new File(System.getProperty('user.home'), '.android/card-game-upload.properties')
+def uploadKey = new Properties()
+if (uploadKeyFile.exists()) {
+    uploadKeyFile.withInputStream { uploadKey.load(it) }
+}
+
 android {
-    namespace = "dev.dealcity.preview"
+    namespace = "io.github.oplosy.deedcards"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "dev.dealcity.preview"
+        applicationId "io.github.oplosy.deedcards"
         minSdkVersion rootProject.ext.minSdkVersion
         versionCode 1
-        versionName "1.0"
+        versionName "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -22,11 +29,38 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadKeyFile.exists()) {
+            upload {
+                storeFile new File(uploadKey['storeFile'])
+                storePassword uploadKey['storePassword']
+                keyAlias uploadKey['keyAlias']
+                keyPassword uploadKey['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig uploadKeyFile.exists() ? signingConfigs.upload : null
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
+    }
+}
+
+// A check build lets a computer look inside the app. Its settings stay on disk, so a store bundle must not pick them up.
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach {
+    doFirst {
+        def forStore = gradle.taskGraph.allTasks.any { it.name == 'bundleRelease' }
+        if (forStore && file('src/main/assets/capacitor.config.json').text =~ /"webContentsDebuggingEnabled"\s*:\s*true/) {
+            throw new GradleException('This is a check build. Unset CHECK_BUILD and run `pnpm --filter @deal-city/mobile release`.')
+        }
+    }
+}
+
+tasks.matching { it.name == 'bundleRelease' }.configureEach {
+    doLast {
+        logger.quiet(uploadKeyFile.exists() ? 'The bundle is signed with the upload key.' : "The bundle is NOT signed: ${uploadKeyFile} does not exist.")
     }
 }
 

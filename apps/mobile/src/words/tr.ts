@@ -64,7 +64,7 @@ export const text: Text = {
   sound: 'Ses',
   animations: 'Animasyon',
   opponents: (n) => `${n} rakip`,
-  title: 'Deal City',
+  title: 'Tapu Kapmaca',
   yourTurn: 'Sıra sende',
   theirTurn: (name) => `Sıra: ${name}`,
   hints: {
@@ -152,6 +152,7 @@ export const words: Words = {
     setOf: (color, n) => `${color} · set: ${kart(n)}`,
     deed: 'TAPU',
     bankNote: 'ŞEHİR BANKASI',
+    backLines: ['TAPU', 'KAPMACA'],
     wild: 'JOKER',
     propertyWild: 'JOKER TAPU',
     anyColor: 'Her renk',
