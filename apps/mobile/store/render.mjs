@@ -50,8 +50,8 @@ async function draw(page, { file, size, art, box = '0 0 108 108', clear = false,
 const LANGUAGES = ['en', 'tr'];
 /** The six moments the listings show. Each opens a ready-made table and does what a player would. */
 const MOMENTS = [
-  { name: '1-table', scene: 'crowded' },
-  { name: '2-card', scene: 'crowded', act: (page) => card(page, 'rent-any-1') },
+  { name: '1-table', scene: 'busy' },
+  { name: '2-card', scene: 'busy', act: (page) => card(page, 'rent-any-1') },
   { name: '3-attacked', scene: 'attacked' },
   { name: '4-pay', scene: 'pay' },
   { name: '5-raid', scene: 'steal', act: aimRaid },
@@ -91,6 +91,7 @@ async function withScenes(run) {
 }
 
 async function shots(browser) {
+  rmSync(SHOTS, { recursive: true, force: true }); // An old picture must not pass the check for a new one.
   await withScenes(async (url) => {
     const pictures = SCREENS.flatMap((screen) => LANGUAGES.flatMap((lang) => MOMENTS.map((moment) => ({ screen, lang, moment }))));
     const drawNext = async () => {

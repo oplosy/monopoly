@@ -182,7 +182,7 @@ This still does not replace a real iPhone: touch, sound and saving are tried in 
 
 ### Task 9: TestFlight and the App Store (after the user's Apple account)
 
-- [ ] **Step 1: Add a signed build workflow** on its own branch and PR. It is started by hand only, never by a pull request, and builds with Xcode 26 or newer, which Apple requires.
+- [ ] **Step 1: Add a signed build workflow** on its own branch and PR. It is started by hand only, never by a pull request, and builds with Xcode 26 or newer, which Apple requires. Its first step is `node store/site.mjs`, which refuses to run without a contact address.
 - [ ] **Step 2: The user creates** the app record and an App Store Connect API key, and stores the key in the repository's secrets themselves.
 - [ ] **Step 3: Upload to TestFlight.** On a real iPhone: a full game in each language, sound, a call in the middle, the app closed during a payment.
 - [ ] **Step 4: Send it for review.** Apple may ask how it differs from a website or from similar games. The notes for the reviewer say what is ours: offline opponents, original art, and card names and hints of its own. If the build uses the iOS 27.1 SDK or later, Apple asks for iPhone Duo pictures from April 2027.

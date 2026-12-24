@@ -2,17 +2,29 @@
 
 Commands are for PowerShell, from the repository's root. Only the owner of the accounts does the steps marked **You**. Passwords never go into the repository or into a chat.
 
+## Once: the tools
+
+The build needs JDK 21 and the Android SDK. Tell Windows where they are, with your own folders, then **open a new terminal**:
+
+```powershell
+setx JAVA_HOME "$HOME\android-dev\jdk"
+```
+
+```powershell
+setx ANDROID_HOME "$HOME\android-dev\sdk"
+```
+
 ## Once: the upload key (You)
 
 Google signs the app that players install. This key only proves that an upload comes from you, and Google can replace it if it is lost.
 
-1. Make the key. It asks for a password and your name:
+1. Make the key. It asks for a password and your name. Use only English letters and digits in the password: the file in step 2 cannot hold others.
 
    ```powershell
    & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -v -keystore "$HOME\.android\card-game-upload.jks" -alias upload -keyalg RSA -keysize 4096 -validity 10000
    ```
 
-2. Make the file `card-game-upload.properties` in the `.android` folder of your user folder, with these four lines. Use forward slashes in the path.
+2. Make the file `card-game-upload.properties` in the `.android` folder of your user folder, with these four lines. Use forward slashes in the path. In Notepad choose "All files" when saving, or it becomes `card-game-upload.properties.txt` and is not found.
 
    ```
    storeFile=C:/Users/YOU/.android/card-game-upload.jks
@@ -41,11 +53,11 @@ When the policy's text changes, change its date too, and do step 2 again.
 3. Draw the pictures and check the listings:
 
    ```powershell
-   cd apps/mobile; node store/render.mjs shots; node store/render.mjs feature; node store/render.mjs check
+   pnpm --filter @deal-city/mobile pictures
    ```
 
    The pictures are in `apps/mobile/store/shots/`, the texts in `store/listing/`, the icon is `store/listing/icon-512.png`.
-4. Build the bundle. `JAVA_HOME` and `ANDROID_HOME` must be set.
+4. Build the bundle.
 
    ```powershell
    pnpm --filter @deal-city/mobile release
