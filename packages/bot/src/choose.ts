@@ -1,5 +1,5 @@
 import {
-  COLORS, HAND_LIMIT, applyIntent, candidateIntents, cardColors, getCard, hasWon, payableAssets, stateFromView, totalValue,
+  COLORS, HAND_LIMIT, applyIntent, autoPayment, candidateIntents, cardColors, getCard, hasWon, payableAssets, stateFromView, totalValue,
   type GameState, type GameView, type Intent, type Pending, type Player,
 } from '@deal-city/engine';
 import { completeColorCount, positionValue } from './value';
@@ -62,10 +62,12 @@ function playValue(before: GameState, after: GameState, me: string, intent: Inte
     case 'playSlyDeal':
     case 'playForcedDeal':
     case 'playDealBreaker': {
-      if (gain <= STEAL_GAIN) return -Infinity;
       const victim = before.players.find((p) => p.id !== me && gainOf(before, after, p.id) !== 0);
-      if (!victim) return gain;
-      return gain - gainOf(before, after, victim.id) * (completeColorCount(victim) >= 2 ? 1.5 : 0.5);
+      const loss = victim ? -gainOf(before, after, victim.id) : 0;
+      // Against a player one set from winning, holding them back is reason enough.
+      const threat = victim !== undefined && completeColorCount(victim) >= 2;
+      if (gain <= STEAL_GAIN && !(threat && loss > 0)) return -Infinity;
+      return gain + loss * (threat ? 1.5 : 0.5);
     }
     case 'playRent':
       return collected(after, 1 + intent.doubles.length);
@@ -106,12 +108,22 @@ function answer(state: GameState, me: string, candidates: Intent[]): Intent {
 /** Whether what `target` faces matters enough to `me`, its victim or the player who wants it to happen. */
 function worthCancelling(state: GameState, pending: Pending, me: string, target: string): boolean {
   if (pending.kind === 'dealBreaker') return true;
-  if (pending.amount > 0) return Math.min(pending.amount, canPay(seat(state, target))) >= CANCEL_MONEY;
-  // See the action through, as if the target had just accepted it.
+  if (pending.amount > 0 && Math.min(pending.amount, canPay(seat(state, target))) >= CANCEL_MONEY) return true;
+  const after = seenThrough(state, pending, target);
+  if (!after) return false;
+  const gain = gainOf(state, after, me);
+  return hasWon(seat(after, pending.actorId)) || (me === target ? -gain : gain) >= CANCEL_VALUE;
+}
+
+/** The table once `target` has accepted the action and paid what it asks. */
+function seenThrough(state: GameState, pending: Pending, target: string): GameState | null {
   const targets = pending.targets.map((t) => (t.playerId === target ? { ...t, stage: 'respond' as const } : t));
-  const result = applyIntent({ ...state, pending: { ...pending, targets } }, target, { type: 'acceptAction' });
-  if (!result.ok) return false;
-  return hasWon(seat(result.state, pending.actorId)) || Math.abs(gainOf(state, result.state, me)) >= CANCEL_VALUE;
+  const accepted = applyIntent({ ...state, pending: { ...pending, targets } }, target, { type: 'acceptAction' });
+  if (!accepted.ok) return null;
+  const owes = accepted.state.pending?.targets.some((t) => t.playerId === target && t.stage === 'pay');
+  if (!owes) return accepted.state;
+  const paid = applyIntent(accepted.state, target, { type: 'pay', cards: autoPayment(seat(accepted.state, target), pending.amount) });
+  return paid.ok ? paid.state : null;
 }
 
 /** The cards to throw away at the hand limit, least useful first. */

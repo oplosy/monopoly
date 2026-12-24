@@ -42,6 +42,16 @@ describe('taking a turn', () => {
     expect(choose(s)).toEqual({ type: 'playSlyDeal', card: 'act-slyDeal-1', targetCard: 'prop-red-3' });
   });
 
+  it('breaks up the set of a player about to win, though the card is little use to it', () => {
+    const s = makeState({
+      players: [
+        { id: 'me', hand: ['act-slyDeal-1'] },
+        { id: 'a', groups: [BROWN, UTILITY, { color: 'red', cards: ['prop-red-1', 'prop-red-2'] }] },
+      ],
+    });
+    expect(choose(s)).toMatchObject({ type: 'playSlyDeal' });
+  });
+
   const rentTable = (hand: string[], bank: string[]) =>
     makeState({
       players: [
@@ -118,6 +128,28 @@ describe('answering', () => {
     expect(choose(theft)).toMatchObject({ type: 'respondJustSayNo', card: 'act-justSayNo-1' });
     const birthday = step(s, 'a', { type: 'playBirthday', card: 'act-birthday-1' });
     expect(choose(birthday)).toEqual({ type: 'acceptAction' });
+  });
+
+  it('cancels even a small demand when paying it would lose the game', () => {
+    const s = makeState({
+      players: [
+        { id: 'a', hand: ['act-birthday-1'], groups: [BROWN, UTILITY, { color: 'red', cards: ['prop-red-1', 'wild-red-yellow-1'] }] },
+        { id: 'me', hand: ['act-justSayNo-1'], groups: [{ color: 'red', cards: ['wild-red-yellow-2'] }] },
+      ],
+    });
+    const asked = step(s, 'a', { type: 'playBirthday', card: 'act-birthday-1' });
+    expect(choose(asked)).toMatchObject({ type: 'respondJustSayNo' });
+  });
+
+  it('lets a swap through when it gains by it', () => {
+    const s = makeState({
+      players: [
+        { id: 'a', hand: ['act-forcedDeal-1'], groups: [{ color: 'brown', cards: ['prop-brown-2'] }] },
+        { id: 'me', hand: ['act-justSayNo-1'], groups: [{ color: 'brown', cards: ['prop-brown-1'] }, { color: 'red', cards: ['prop-red-1'] }] },
+      ],
+    });
+    const offered = step(s, 'a', { type: 'playForcedDeal', card: 'act-forcedDeal-1', myCard: 'prop-brown-2', targetCard: 'prop-red-1' });
+    expect(choose(offered)).toEqual({ type: 'acceptAction' });
   });
 
   it('insists on its own set theft when that is cancelled', () => {
