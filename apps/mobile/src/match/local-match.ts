@@ -80,14 +80,15 @@ export function createLocalMatch({ from, onSave, whenIdle = async () => undefine
 
   function accept(result: Extract<ApplyResult, { ok: true }>): void {
     state = result.state;
-    // First, so that a failing save or listener cannot stop the bots.
+    // A new move on screen: a bot already thinking starts over, so its move does not overlap this one.
+    stopThinking();
     void think();
-    save();
+    safely('saving', save);
     const news = update(result.events);
-    for (const listener of [...listeners]) listener(news);
+    for (const listener of [...listeners]) safely('showing a move', () => listener(news));
   }
 
-  if (!('state' in from)) save();
+  if (!('state' in from)) safely('saving', save);
   void think();
 
   return {
@@ -117,6 +118,15 @@ export function createLocalMatch({ from, onSave, whenIdle = async () => undefine
       listeners.clear();
     },
   };
+}
+
+/** The move already counts: a failure around it is logged and must not stop the match. */
+function safely(what: string, run: () => void): void {
+  try {
+    run();
+  } catch (err) {
+    console.error(`${what} failed`, err);
+  }
 }
 
 /** A seed no one can guess: 8 crypto-random 32-bit words. */

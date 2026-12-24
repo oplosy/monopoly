@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { chooseIntent } from '@deal-city/bot';
-import { makeState } from '@deal-city/engine/testing';
+import { makeState, step } from '@deal-city/engine/testing';
 import { createLocalMatch, randomSeed } from '../src/match/local-match';
 import { SEATS, openTable, playOut, saved } from './table';
 
@@ -124,6 +124,25 @@ describe('a bot thinking', () => {
     expect(view.players[0]!.bank).toEqual(expect.arrayContaining(['money-2-1', 'money-2-2']));
   });
 
+  it('waits again after I answer during its pause, so moves do not overlap', async () => {
+    const state = makeState({
+      players: [
+        { id: 'me', hand: ['money-1-1'], bank: ['money-2-1'] },
+        { id: 'bora', hand: ['act-birthday-1'] },
+        { id: 'cleo', bank: ['money-2-2'] },
+      ],
+      turn: 'bora',
+    });
+    const asked = step(state, 'bora', { type: 'playBirthday', card: 'act-birthday-1' });
+    const { match, updates } = openTable(saved(asked));
+    await vi.advanceTimersByTimeAsync(1490);
+    await match.send({ type: 'pay', cards: ['money-2-1'] });
+    await vi.advanceTimersByTimeAsync(1400);
+    expect(updates).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(100);
+    expect(updates).toHaveLength(2);
+  });
+
   it('goes silent after leave', async () => {
     const { match, updates, saves } = openTable(saved(borasTurn()));
     await vi.advanceTimersByTimeAsync(1000);
@@ -148,6 +167,22 @@ describe('a bot thinking', () => {
 });
 
 describe('my moves', () => {
+  it('reach the screen even when saving fails', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const match = createLocalMatch({
+      from: saved(myTurn()),
+      onSave: () => {
+        throw new Error('storage is full');
+      },
+    });
+    const seen = vi.fn();
+    match.subscribe(seen);
+    expect(await match.send({ type: 'playToBank', card: 'money-1-1' })).toEqual({ ok: true });
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
   it('counts a double tap once', async () => {
     const { match, updates } = openTable(saved(myTurn()));
     const tap = { type: 'playToBank', card: 'money-1-1' } as const;
