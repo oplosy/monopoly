@@ -98,7 +98,7 @@
 | Any that wins now, or wins if not cancelled | infinite |
 | `playProperty` | gain in my position + 5 |
 | `moveProperty` | gain in my position if above 1, otherwise never |
-| `playSlyDeal`, `playForcedDeal`, `playDealBreaker` | my gain + the victim's loss × (1.5 if they have two complete colours, otherwise 0.5), if my gain is above 5 |
+| `playSlyDeal`, `playForcedDeal`, `playDealBreaker` | my gain + the victim's loss × (1.5 if they have two complete colours, otherwise 0.5), if my gain is above 5, or if it sets back a victim who has two complete colours |
 | `playRent`, `playDebtCollector`, `playBirthday` | 2 × what the targets can really pay, minus 3 per card used; never if they can pay nothing |
 | `playHouse`, `playHotel` | gain in my position |
 | `playPassGo` | 8 |
@@ -207,5 +207,5 @@ Exactly one seat has `bot: false`; otherwise it throws. After each change the ma
 ### Task 6: Documents and review
 
 - [x] **Step 1:** Update `CLAUDE.md` ("The codebase in one breath", and the line saying there is no open work) and `docs/superpowers/README.md` with the three new packages and this plan.
-- [ ] **Step 2:** One fresh reviewer on the most capable model reviews the whole branch. Fix what it confirms, then run the full gate again.
-- [ ] **Step 3: Commit** `docs: describe the mobile core packages`
+- [x] **Step 2:** One fresh reviewer on the most capable model reviews the whole branch. Fix what it confirms, then run the full gate again.
+- [x] **Step 3: Commit** `docs: describe the mobile core packages`
