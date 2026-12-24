@@ -20,6 +20,8 @@ export default defineConfig({
   projects: [
     { name: 'table', testIgnore: 'motion.spec.ts' },
     { name: 'frames', testMatch: 'motion.spec.ts', dependencies: ['table'] },
+    // Apple's browser engine, which the iPhone app runs in. Only GitHub's Mac has it installed.
+    ...(process.env.WEBKIT ? [{ name: 'webkit', testIgnore: 'motion.spec.ts', use: { browserName: 'webkit' as const, channel: undefined } }] : []),
   ],
   webServer: {
     command: `pnpm --filter @deal-city/mobile exec vite build --mode scenes && pnpm --filter @deal-city/mobile exec vite preview --host 127.0.0.1 --port ${PORT} --strictPort`,
