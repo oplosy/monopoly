@@ -43,6 +43,8 @@ jobs:
           xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          # The App Store refuses an app that saves settings without saying why.
+          plutil -lint build/Build/Products/Debug-iphonesimulator/App.app/PrivacyInfo.xcprivacy
       - name: Start the app in both languages and take pictures
         working-directory: apps/mobile/ios/App
         run: |
