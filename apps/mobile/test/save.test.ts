@@ -93,6 +93,7 @@ describe('a save that cannot be used', () => {
     ['with a card in the wrong colour', () => broken((s) => void (s.state.players[1]!.groups[0]!.color = 'red'))],
     ['with a damaged random state', () => broken((s) => void (s.state.rngState.key = [1, 2]))],
     ['with a reused group id', () => broken((s) => void (s.state.nextGroupId = 1))],
+    ['with an action against its own player', () => broken((s) => void Object.assign(s, saved({ ...birthdayBill(), pending: { ...birthdayBill().pending!, targets: [{ playerId: 'bora', stage: 'pay', jsnCount: 0 }] } })))],
     ['already finished', () => broken((s) => void (s.state.winner = 'me'))],
   ])('refuses one %s', (_name, raw) => {
     expect(parseSave(raw())).toEqual({ ok: false, reason: 'unreadable' });

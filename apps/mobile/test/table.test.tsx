@@ -218,16 +218,4 @@ describe('the table', () => {
     expect(view().winner).toBeNull();
   });
 
-  it('starts a game against two bots from the menu', async () => {
-    const { view } = await openScene('start');
-    await tap(tile(/^Menu/));
-    const before = view().version;
-    await tap(button(/2 opponents/));
-    // A slip must not cost me the game I am in.
-    expect(view().version).toBe(before);
-    expect(view().players).toHaveLength(2);
-    await tap(button('Start a new game'));
-    await settle();
-    expect(view().players).toHaveLength(3);
-  });
 });

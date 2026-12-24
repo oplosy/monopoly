@@ -62,7 +62,27 @@ export const text = {
   title: 'Deal City',
   yourTurn: 'Your turn',
   theirTurn: (name: string) => `${name}'s turn`,
-} satisfies Record<string, string | ((...args: never[]) => string)>;
+  /** Everything away from the table. */
+  screens: {
+    you: 'You',
+    home: 'Home',
+    isSaved: 'Your game is saved after every move.',
+    continue: 'Continue',
+    play: 'Play',
+    settings: 'Settings',
+    yourName: 'Your name',
+    yourCharacter: 'Your character',
+    opponents: 'Opponents',
+    start: 'Start',
+    language: 'Language',
+    turnOn: 'Turn on',
+    notice: {
+      unreadable: 'Your last game could not be opened, so it was removed.',
+      newer: 'Your last game came from a newer version of the app, so it was removed.',
+      calm: 'Your phone asks for less motion, so animations are off.',
+    },
+  },
+};
 
 /** The web game's English with card names of our own (spec §8). */
 export const words: Words = {

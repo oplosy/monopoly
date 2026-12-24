@@ -101,7 +101,7 @@ function isPending(x: unknown, ids: readonly string[]): x is Pending {
     isCount(p.amount) &&
     [p.targetCard, p.myCard, p.targetGroup].every(isOptionalText) &&
     Array.isArray(p.targets) &&
-    p.targets.every((t) => isRecord(t) && ids.includes(t.playerId as string) && STAGES.includes(t.stage as string) && isCount(t.jsnCount))
+    p.targets.every((t) => isRecord(t) && t.playerId !== p.actorId && ids.includes(t.playerId as string) && STAGES.includes(t.stage as string) && isCount(t.jsnCount))
   );
 }
 

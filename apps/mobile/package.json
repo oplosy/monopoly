@@ -11,6 +11,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/preferences": "^9.0.3",
     "@deal-city/bot": "workspace:^",
     "@deal-city/engine": "workspace:^",
     "@deal-city/protocol": "workspace:^",

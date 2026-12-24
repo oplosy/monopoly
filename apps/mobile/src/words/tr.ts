@@ -67,6 +67,25 @@ export const text: Text = {
   title: 'Deal City',
   yourTurn: 'Sıra sende',
   theirTurn: (name) => `Sıra: ${name}`,
+  screens: {
+    you: 'Sen',
+    home: 'Ana ekran',
+    isSaved: 'Oyunun her hamleden sonra kaydedilir.',
+    continue: 'Devam et',
+    play: 'Oyna',
+    settings: 'Ayarlar',
+    yourName: 'Adın',
+    yourCharacter: 'Karakterin',
+    opponents: 'Rakip sayısı',
+    start: 'Başla',
+    language: 'Dil',
+    turnOn: 'Aç',
+    notice: {
+      unreadable: 'Son oyunun açılamadı, bu yüzden silindi.',
+      newer: 'Son oyunun uygulamanın daha yeni bir sürümünden kalmış, bu yüzden silindi.',
+      calm: 'Telefonun az hareket istiyor, bu yüzden animasyonlar kapalı.',
+    },
+  },
 };
 
 const veya = (colors: readonly string[]) => colors.join(' veya ');

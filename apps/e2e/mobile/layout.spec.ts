@@ -121,3 +121,20 @@ test('cards in the air stay out of an open sheet', async ({ page }) => {
   await expect(page.getByRole('dialog')).toBeVisible();
   expect(await page.locator('.flight-layer').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
 });
+
+test('a short screen with a notch keeps clear of the gesture bar', async ({ page }) => {
+  const safe = { left: 47, right: 47, bottom: 21 };
+  await openCrowded(page, 844, 340, safe);
+  await expectFits(page, 844, 340, safe);
+});
+
+test('two fingers on the table do not zoom the page', async ({ page }) => {
+  await openCrowded(page, 844, 390);
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', gap: number) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 600 - gap, y: 180, id: 1 }, { x: 600 + gap, y: 180, id: 2 }] });
+  await touch('touchStart', 20);
+  for (let gap = 30; gap <= 110; gap += 10) await touch('touchMove', gap);
+  await touch('touchEnd', 0);
+  expect(await page.evaluate(() => visualViewport!.scale)).toBe(1);
+});

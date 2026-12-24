@@ -36,7 +36,9 @@ for (const bots of [1, 2]) {
     // One game with animations off; the other starts with the cards flying and switches them off to finish sooner.
     if (bots === 2) await page.addInitScript(() => localStorage.setItem('dealcity.motion', 'off'));
     await page.goto('/?seed=18&fast=1');
-    await page.getByRole('button', { name: bots === 1 ? '1 opponent' : '2 opponents' }).tap();
+    await page.getByRole('button', { name: 'Play' }).tap();
+    await page.getByRole('button', { name: String(bots), exact: true }).tap();
+    await page.getByRole('button', { name: 'Start' }).tap();
     const over = page.getByRole('button', { name: 'Play again' });
     const deadline = Date.now() + 150_000;
     let calmAt = bots === 1 ? Date.now() + 30_000 : Infinity;

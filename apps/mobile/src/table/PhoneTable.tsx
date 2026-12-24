@@ -31,7 +31,8 @@ interface Props {
   seats: readonly MatchSeat[];
   log: readonly LogEntry[];
   onSend(intent: Intent): Promise<SendResult>;
-  onNewGame(bots: 1 | 2): void;
+  onAgain(): void;
+  onHome(): void;
 }
 
 /** What I opened. Its contents always come from the current view, so an open sheet never offers a stale move. */
@@ -44,7 +45,7 @@ type Open =
   | { sheet: 'endTurn' };
 
 /** The whole table on one landscape phone screen. */
-export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
+export function PhoneTable({ seats, log, onSend, onAgain, onHome }: Props) {
   // The stage shows each move as it arrives and plays its scenes over it.
   const stage = useStage();
   const game = useStaged((s) => s.game)!;
@@ -52,7 +53,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
   const busy = useStaged((s) => s.busy);
   const pulse = useStageEffect('turn') !== null;
   useLayoutEffect(() => stage.committed(game));
-  const screen = useScreen();
+  const [room, screen] = useScreen();
   const sizes = tableSizes(screen.width, screen.height);
   const legal = useMemo(() => legalIntentsForView(view), [view]);
   const names = useMemo(() => Object.fromEntries(seats.map((s) => [s.playerId, s.name])), [seats]);
@@ -169,7 +170,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     sheet = (
       <WinSheet
         view={view} winner={view.winner} name={name} avatar={seatOf(view.winner).avatar}
-        onAgain={() => onNewGame(seats.length === 3 ? 2 : 1)}
+        onAgain={onAgain} onHome={onHome}
       />
     );
   } else if (role?.kind === 'pay') {
@@ -195,7 +196,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     const cards = [...(player.id === view.me ? [] : player.groups.flatMap(cardsOf)), ...player.bank.map((id) => ({ id }))];
     sheet = <CardsSheet label={label} note={cards.length === 0 ? TEXT.nothingHere : undefined} cards={cards} onClose={close} />;
   } else if (open?.sheet === 'menu') {
-    sheet = <MenuSheet onNewGame={onNewGame} onClose={close} />;
+    sheet = <MenuSheet onHome={onHome} onClose={close} />;
   } else if (open?.sheet === 'endTurn' && myTurn) {
     sheet = (
       <Sheet label={TEXT.endTurn} onClose={close} className="menu-sheet">
@@ -215,7 +216,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     '--k': sizes.scale, '--hand': `${sizes.hand}px`, '--mine': `${sizes.mine}px`, '--theirs': `${sizes.theirs}px`,
   } as CSSProperties;
   return (
-    <main className={aim ? 'phone-table is-aiming' : 'phone-table'} style={vars}>
+    <main ref={room} className={aim ? 'phone-table is-aiming' : 'phone-table'} style={vars}>
       <header className="top">
         <button type="button" className="menu" aria-label={TEXT.menu} onClick={() => setOpen({ sheet: 'menu' })}>
           <i aria-hidden="true" />

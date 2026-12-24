@@ -9,7 +9,12 @@
   /* The wooden table, zoomed until its felt fills the screen. */
   background: #0b2147 url('/table.jpg') center 44% / 150% auto no-repeat;
   color: #fff;
+  /* A pinch must not zoom the page; rows that scroll say so themselves. */
+  touch-action: none;
 }
+.tiles, .is-scrolling, .moves { touch-action: pan-x; }
+.card-row { touch-action: pan-x pan-y; }
+.choices { touch-action: pan-y; }
 .phone-table .card { display: block; width: 100%; height: auto; }
 .phone-table .empty { margin: auto 0; color: rgb(255 255 255 / 0.65); font-size: 13px; }
 
@@ -163,11 +168,6 @@ fieldset { min-width: 0; margin: 0; border: 0; }
 .shown-card > button { padding: 0; border: 0; border-radius: 6%; background: none; }
 .shown-card > button[aria-pressed='true'] { box-shadow: 0 0 0 4px var(--gold); }
 .shown-card > button[aria-pressed='false'] .card { filter: brightness(0.55); }
-
-.start { display: grid; grid-template: none; place-content: center; gap: 24px; text-align: center; }
-.start h1 { margin: 0; font-size: 56px; font-weight: 800; }
-.start-buttons { display: flex; gap: 16px; }
-.start-buttons .choice { min-width: 180px; }
 
 /* The table needs width: held upright, the phone only asks to be turned. */
 .turn-phone { display: none; }

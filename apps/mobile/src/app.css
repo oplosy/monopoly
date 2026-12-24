@@ -17,4 +17,4 @@
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 body { margin: 0; background: #0b2147; color: #fff; font-family: var(--font-display); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-button { font-family: inherit; touch-action: manipulation; }
+button { font-family: inherit; }
