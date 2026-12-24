@@ -5,7 +5,7 @@ import { CardFace, cardLabel } from '@deal-city/table-ui/cards';
 import { useAnchor, useHidden } from '@deal-city/table-ui/motion';
 import { dropClass, useDrag, useDropState } from './drag';
 import { useInspect } from './inspect';
-import { useTableInteraction, type CardZone } from './interaction';
+import { useTableInteraction, type CardZone } from '@deal-city/table-ui/play';
 
 interface Props {
   id: string;

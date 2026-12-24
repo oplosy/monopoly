@@ -1,5 +1,6 @@
 export * from './FlightLayer';
 export * from './MotionControl';
+export * from './StageHost';
 export * from './anchor-context';
 export * from './anchors';
 export * from './confetti';

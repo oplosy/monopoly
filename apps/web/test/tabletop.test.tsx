@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { stageFit } from '../src/scene/felt';
 import { handFan, tableLayout } from '../src/scene/layout';
 import { fitTableau } from '../src/scene/tableau-fit';
-import { LINE_MS, MAX_QUEUE } from '../src/tabletop/narration';
+import { LINE_MS, MAX_QUEUE } from '@deal-city/table-ui/play';
 import { renderApp, renderTabletop, sentIntents } from './dom';
 import { atTable, payload, play, roomOf } from './fixtures';
 import { HOVER_MS } from '../src/tabletop/inspect';

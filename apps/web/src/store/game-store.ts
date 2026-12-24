@@ -1,16 +1,14 @@
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { GameEvent, Intent } from '@deal-city/engine';
+import type { Intent } from '@deal-city/engine';
 import type { Ack, ChatMessage, ClientToServerEvents, GameStatePayload, JoinedRoom, RoomState } from '@deal-city/protocol';
 import { CHAT_HISTORY } from '@deal-city/protocol/constants';
+import type { LogEntry } from '@deal-city/table-ui/play';
 import type { SocketLike } from '../net/socket';
 import type { SavedSession, SessionStore } from './storage';
 
 export const LOG_LIMIT = 60;
 
-export interface LogEntry {
-  id: number;
-  event: GameEvent;
-}
+export type { LogEntry };
 
 export interface AppState {
   connected: boolean;

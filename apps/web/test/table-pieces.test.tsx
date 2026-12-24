@@ -7,7 +7,7 @@ import { viewFor } from '@deal-city/engine';
 import { CenterPiles } from '../src/tabletop/CenterPiles';
 import { HandFan } from '../src/tabletop/HandFan';
 import { HOVER_MS, InspectProvider, LONG_PRESS_MS } from '../src/tabletop/inspect';
-import { IDLE, TableInteractionProvider, type TableInteraction } from '../src/tabletop/interaction';
+import { IDLE, TableInteractionProvider, type TableInteraction } from '@deal-city/table-ui/play';
 import { Seat } from '../src/tabletop/Seat';
 import { TableCard } from '../src/tabletop/TableCard';
 import { Tableau } from '../src/tabletop/Tableau';

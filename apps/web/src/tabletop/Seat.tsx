@@ -8,7 +8,7 @@ import { useAnchor, CountUp, useCountShift } from '@deal-city/table-ui/motion';
 import { fanLayout } from '../scene/geometry';
 import { useProjected } from '../scene/projection';
 import { dropClass, useDropState } from './drag';
-import { useTableInteraction } from './interaction';
+import { useTableInteraction } from '@deal-city/table-ui/play';
 
 /** At most this many card backs are drawn next to an opponent. */
 const BACKS_SHOWN = 7;

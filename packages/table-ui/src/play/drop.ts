@@ -1,5 +1,5 @@
 import type { GameView, Intent } from '@deal-city/engine';
-import { playOptions, type PlayOption } from '@deal-city/table-ui/game';
+import { playOptions, type PlayOption } from '../game/choices';
 
 /**
  * Drop zones (spec §5.2) are keys: `table` (my area: play a property or build), `bank` (my bank),

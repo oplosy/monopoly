@@ -12,7 +12,8 @@
     "./motion": "./src/motion/index.ts",
     "./motion/motion.css": "./src/motion/motion.css",
     "./audio": "./src/audio/index.ts",
-    "./game": "./src/game/index.ts"
+    "./game": "./src/game/index.ts",
+    "./play": "./src/play/index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
