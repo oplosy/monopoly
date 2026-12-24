@@ -1,9 +1,8 @@
 import { applyIntent, viewFor, type GameState, type Intent } from '@deal-city/engine';
 import { makeState } from '@deal-city/engine/testing';
 import { describe, expect, it } from 'vitest';
-import { instantCues, sceneCues, SLAM_AT } from '../src/audio/scene-cues';
-import { DRAW_STAGGER, PAY_STAGGER, planBatch } from '../src/motion/planner';
-import { schedule, STYLE_MS } from '../src/motion/timing';
+import { instantCues, sceneCues, SLAM_AT } from '@deal-city/table-ui/audio';
+import { DRAW_STAGGER, PAY_STAGGER, planBatch, schedule, STYLE_MS } from '@deal-city/table-ui/motion';
 
 function after(s: GameState, by: string, intent: Intent): GameState {
   const r = applyIntent(s, by, intent);

@@ -2,7 +2,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { applyIntent, type GameState, type Intent } from '@deal-city/engine';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { STYLE_MS } from '../src/motion/timing';
+import { STYLE_MS } from '@deal-city/table-ui/motion';
 import { renderTabletop, sentIntents } from './dom';
 import { atTable, payload, play } from './fixtures';
 import { reduceMotion, stubAnimations } from './motion';

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AudioProvider } from '../src/audio/audio-context';
+import { AudioProvider } from '@deal-city/table-ui/audio';
 import { Toast } from '../src/pages/Toast';
 import { StoreProvider } from '../src/store/context';
 import { createGameStore } from '../src/store/game-store';

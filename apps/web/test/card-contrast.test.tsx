@@ -1,9 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ACTIONS, CARDS, COLOR_KEYS, COLORS, rentRuleText, type ActionKind, type Color } from '@deal-city/engine';
-import { CardFace } from '../src/cards/CardFace';
-import { RULE_WRAP, TITLE_WRAP, wrapLines } from '../src/cards/text';
-import { ACTION_FAMILY, contrast, FAMILY_COLORS, mixHex, PAPER, RENT_COLOR } from '../src/cards/theme';
+import { CardFace, RULE_WRAP, TITLE_WRAP, wrapLines, ACTION_FAMILY, contrast, FAMILY_COLORS, mixHex, PAPER, RENT_COLOR } from '@deal-city/table-ui/cards';
 
 interface Text {
   content: string;

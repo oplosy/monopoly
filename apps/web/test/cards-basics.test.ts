@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COLORS, COLOR_KEYS } from '@deal-city/engine';
-import { cardLabel } from '../src/cards/labels';
-import { wrapLines, round2 } from '../src/cards/text';
-import { INK, PAPER, contrast, inkOn } from '../src/cards/theme';
+import { cardLabel, wrapLines, round2, INK, PAPER, contrast, inkOn } from '@deal-city/table-ui/cards';
 
 describe('inkOn', () => {
   it('uses ink on light bands and paper on dark ones', () => {

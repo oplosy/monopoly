@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Effect, Flight, FlightStyle, Scene } from '../src/motion/scenes';
-import { BUDGET_MS, flightMs, MIN_FLIGHT_MS, REF_PX, schedule, SHAKE_PX, STYLE_MS } from '../src/motion/timing';
+import {
+  type Effect, type Flight, type FlightStyle, type Scene, BUDGET_MS, flightMs, MIN_FLIGHT_MS, REF_PX, schedule, SHAKE_PX, STYLE_MS,
+} from '@deal-city/table-ui/motion';
 
 const flight = (style: FlightStyle, i = 0): Flight => ({ id: `f${i}`, card: null, face: 'down', from: ['deck'], to: ['hand:p2'], style });
 const scene = (flights: Flight[], stagger = 0, effects: Effect[] = []): Scene => ({ kind: 'played', flights, stagger, effects });

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { readCss, rule } from './css';
 
 const table = readCss(new URL('../src/tabletop/tabletop.css', import.meta.url));
-const motion = readCss(new URL('../src/motion/motion.css', import.meta.url));
+const motion = readCss(new URL('../../../packages/table-ui/src/motion/motion.css', import.meta.url));
 
 describe('a spent hand and a due End turn (spec 2026-09-25-table-controls D2, D3)', () => {
   it('darkens a hand card that cannot be played, never making it see-through', () => {

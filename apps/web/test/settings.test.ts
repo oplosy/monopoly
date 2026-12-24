@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { browserSettings, DEFAULT_SETTINGS, MUTED_KEY, parseSettings, VOLUME_KEY } from '../src/audio/settings';
+import { browserSettings, DEFAULT_SETTINGS, MUTED_KEY, parseSettings, VOLUME_KEY } from '@deal-city/table-ui/audio';
 
 afterEach(() => {
   vi.restoreAllMocks();

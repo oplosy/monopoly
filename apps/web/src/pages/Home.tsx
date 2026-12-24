@@ -1,7 +1,7 @@
 import type { Ack, JoinedRoom } from '@deal-city/protocol';
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router';
-import { Avatar, characterOf } from '../avatars/Avatar';
+import { Avatar, characterOf } from '@deal-city/table-ui/avatars';
 import { useGameStore } from '../store/context';
 import { errorMessage } from '../ui/errors';
 import { LeaveButton } from './LeaveButton';

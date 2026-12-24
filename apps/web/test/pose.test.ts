@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { poseOf, unrotate } from '../src/motion/pose';
+import { poseOf, unrotate } from '@deal-city/table-ui/motion';
 
 describe('unrotate', () => {
   it('keeps an unrotated box as it is, around its center', () => {

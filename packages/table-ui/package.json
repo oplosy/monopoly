@@ -1,0 +1,32 @@
+{
+  "name": "@deal-city/table-ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "exports": {
+    "./cards": "./src/cards/index.ts",
+    "./avatars": "./src/avatars/index.ts",
+    "./motion": "./src/motion/index.ts",
+    "./motion/motion.css": "./src/motion/motion.css",
+    "./audio": "./src/audio/index.ts",
+    "./game": "./src/game/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@deal-city/engine": "workspace:^",
+    "@deal-city/protocol": "workspace:^",
+    "canvas-confetti": "^1.9.4",
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/react": "^19.3.0",
+    "typescript": "^5",
+    "vite": "^8.3.0"
+  }
+}

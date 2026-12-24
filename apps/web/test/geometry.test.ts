@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { viewFor } from '@deal-city/engine';
-import { opponentsInOrder } from '../src/game/derive';
+import { opponentsInOrder } from '@deal-city/table-ui/game';
 import { discardJitter, fanLayout, seatLayout, seatPlan, WEDGE_CLEAR, wedgeSpot } from '../src/scene/geometry';
 import { play } from './fixtures';
 

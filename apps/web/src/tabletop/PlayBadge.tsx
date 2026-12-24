@@ -1,8 +1,7 @@
 import { COLORS, getCard, type ActionKind, type Color, type Intent } from '@deal-city/engine';
 import type { CSSProperties } from 'react';
-import { ACTION_ICONS, ICON_SCALE } from '../cards/icons';
-import { ACTION_FAMILY, FAMILY_COLORS, MONEY_TINTS, PAPER, RENT_COLOR } from '../cards/theme';
-import type { PlayOption } from '../game/choices';
+import { ACTION_ICONS, ICON_SCALE, ACTION_FAMILY, FAMILY_COLORS, MONEY_TINTS, PAPER, RENT_COLOR } from '@deal-city/table-ui/cards';
+import type { PlayOption } from '@deal-city/table-ui/game';
 
 /** What a menu pill's badge shows: the card art's own sign for that choice (spec 2026-10-08-play-menu-motion D3). */
 export type Badge =

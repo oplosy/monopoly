@@ -2,14 +2,16 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readCss, rules } from './css';
 
-const css = readCss(new URL('../src/motion/motion.css', import.meta.url));
+const css = readCss(new URL('../../../packages/table-ui/src/motion/motion.css', import.meta.url));
 const ON = ":root[data-motion='on']";
 const OFF = ":root[data-motion='off']";
 const all = rules(css);
 const moving = (body: string) => /(animation|transition)\s*:\s*(?!none)/.test(body);
 
-/** Every stylesheet under src/. */
-function stylesheets(dir = new URL('../src/', import.meta.url)): URL[] {
+const SOURCES = ['../src/', '../../../packages/table-ui/src/'].map((dir) => new URL(dir, import.meta.url));
+
+/** Every stylesheet under a source folder. */
+function stylesheets(dir: URL): URL[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? stylesheets(new URL(`${e.name}/`, dir)) : e.name.endsWith('.css') ? [new URL(e.name, dir)] : [],
   );
@@ -17,7 +19,7 @@ function stylesheets(dir = new URL('../src/', import.meta.url)): URL[] {
 
 describe('motion.css', () => {
   it('no stylesheet asks the OS about motion any more: the game has its own switch', () => {
-    for (const file of stylesheets()) expect(readFileSync(file, 'utf8'), file.pathname).not.toMatch(/prefers-reduced-motion/);
+    for (const file of SOURCES.flatMap(stylesheets)) expect(readFileSync(file, 'utf8'), file.pathname).not.toMatch(/prefers-reduced-motion/);
   });
 
   it('keeps every animation and transition behind the switch being on', () => {

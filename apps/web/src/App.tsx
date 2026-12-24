@@ -1,5 +1,5 @@
 import type { RouteObject } from 'react-router';
-import { Gallery } from './cards/Gallery';
+import { Gallery } from './pages/Gallery';
 import { Home } from './pages/Home';
 import { NotFound } from './pages/NotFound';
 import { RoomPage } from './pages/RoomPage';

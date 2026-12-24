@@ -1,9 +1,8 @@
 import type { Color, GameView } from '@deal-city/engine';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
-import { CardFace } from '../cards/CardFace';
-import { describeAction } from '../game/derive';
-import type { Names } from '../game/log';
-import { useStageEffect } from '../motion/stage-context';
+import { CardFace } from '@deal-city/table-ui/cards';
+import { describeAction, type Names } from '@deal-city/table-ui/game';
+import { useStageEffect } from '@deal-city/table-ui/motion';
 import { placeStage, type Box } from './anchored';
 
 /** What the action in play must not hide: every table card, my hand, the menu and End turn; the seats above all. */

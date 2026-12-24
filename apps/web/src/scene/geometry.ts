@@ -1,4 +1,4 @@
-import { round2 } from '../cards/text';
+import { round2 } from '@deal-city/table-ui/cards';
 
 /** A point on the table plane, in percent of the plane box (0–100 on both axes); (50, 50) is the center. */
 export interface PlanePoint {

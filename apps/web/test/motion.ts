@@ -1,6 +1,5 @@
 import { vi } from 'vitest';
-import { setMotion } from '../src/motion/setting';
-import type { Stage, StageState } from '../src/motion/stage';
+import { setMotion, type Stage, type StageState } from '@deal-city/table-ui/motion';
 
 export interface AnimateCall {
   el: Element;

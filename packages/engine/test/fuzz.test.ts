@@ -6,8 +6,8 @@ import { candidateIntents, waitingOn } from '../src/legal';
 import { nextRandom, rngFromSeed, shuffle } from '../src/rng';
 import { cardColors, isComplete } from '../src/sets';
 import { createGame } from '../src/setup';
-import type { GameState, Intent } from '../src/types';
-import { allCards } from './helpers';
+import type { GameState } from '../src/types';
+import { allCards, randomIntent } from './helpers';
 
 function invariant(cond: boolean, msg: string): void {
   if (!cond) throw new Error(msg);
@@ -28,14 +28,6 @@ function checkInvariants(s: GameState, seed: number): void {
   }
 }
 
-const TIER: Record<Intent['type'], number> = {
-  playProperty: 0,
-  playRent: 1, playDebtCollector: 1, playBirthday: 1, playSlyDeal: 1, playForcedDeal: 1,
-  playDealBreaker: 1, playHouse: 1, playHotel: 1, playPassGo: 1,
-  respondJustSayNo: 1, acceptAction: 1, pay: 1, discard: 1,
-  playToBank: 2, endTurn: 3, moveProperty: 4,
-};
-
 describe('fuzz: random bots', () => {
   it('keeps invariants, never gets stuck, and almost always finishes', () => {
     const GAMES = 200;
@@ -48,21 +40,11 @@ describe('fuzz: random bots', () => {
         const actors = waitingOn(state);
         invariant(actors.length > 0, `seed ${seed}: nobody to act`);
         const pid = actors[0]!;
-        const [shuffled, r1] = shuffle(candidateIntents(state, pid), rng);
-        const [coin, r2] = nextRandom(r1);
-        rng = r2;
-        const tier = (i: Intent) => (i.type === 'moveProperty' && coin < 0.1 ? -1 : TIER[i.type]);
-        const ordered = shuffled.map((i, idx) => ({ i, idx })).sort((x, y) => tier(x.i) - tier(y.i) || x.idx - y.idx);
-        let applied = false;
-        for (const { i } of ordered) {
-          const res = applyIntent(state, pid, i);
-          if (res.ok) {
-            state = res.state;
-            applied = true;
-            break;
-          }
-        }
-        invariant(applied, `seed ${seed}: no legal intent for ${pid} in phase ${state.turn.phase}`);
+        const [intent, next] = randomIntent(state, pid, rng);
+        rng = next;
+        const res = applyIntent(state, pid, intent);
+        invariant(res.ok, `seed ${seed}: random ${intent.type} rejected`);
+        if (res.ok) state = res.state;
         checkInvariants(state, seed);
       }
       if (state.winner) finished++;

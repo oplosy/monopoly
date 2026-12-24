@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { followOtherTabs, getMotion, MOTION_KEY, parseMotion, reloadMotion, setMotion, subscribeMotion } from '../src/motion/setting';
+import { followOtherTabs, getMotion, MOTION_KEY, parseMotion, reloadMotion, setMotion, subscribeMotion } from '@deal-city/table-ui/motion';
 
 afterEach(() => {
   vi.restoreAllMocks();

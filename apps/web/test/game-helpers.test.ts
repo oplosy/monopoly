@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { legalIntentsForView, viewFor, type GameEvent, type IntentOf } from '@deal-city/engine';
-import { findRent, maxDoubles, moveOptions, playBlocker, playOptions, rentColors, rentTargets } from '../src/game/choices';
-import { colorOf, describeAction, meAsPlayer, myRole, namesFrom, opponentsInOrder } from '../src/game/derive';
-import { cardName, describeEvent } from '../src/game/log';
+import {
+  findRent, maxDoubles, moveOptions, playBlocker, playOptions, rentColors, rentTargets, colorOf, describeAction, meAsPlayer, myRole,
+  namesFrom, opponentsInOrder, cardName, describeEvent,
+} from '@deal-city/table-ui/game';
 import { play } from './fixtures';
 
 const name = namesFrom({ p1: 'Ann', p2: 'Bob', p3: 'Cy' });

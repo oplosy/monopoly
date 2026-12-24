@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { EASE, flightEasing, flightKeyframes, poseTransform, readable, REVEAL_KEYFRAMES, revealKeyframes } from '../src/motion/keyframes';
-import type { Pose } from '../src/motion/pose';
-import type { FlightStyle } from '../src/motion/scenes';
+import {
+  EASE, flightEasing, flightKeyframes, poseTransform, readable, REVEAL_KEYFRAMES, revealKeyframes, type Pose, type FlightStyle,
+} from '@deal-city/table-ui/motion';
 
 const from: Pose = { cx: 100, cy: 600, width: 110, height: 154, rotate: -8 };
 const to: Pose = { cx: 700, cy: 300, width: 60, height: 50, rotate: 0 };

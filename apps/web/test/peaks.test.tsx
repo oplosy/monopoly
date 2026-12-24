@@ -2,12 +2,7 @@
 import { act, render, screen } from '@testing-library/react';
 import { applyIntent, viewFor, type GameState, type Intent } from '@deal-city/engine';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AnchorProvider } from '../src/motion/anchor-context';
-import { AnchorRegistry } from '../src/motion/anchors';
-import { celebrate } from '../src/motion/confetti';
-import { FlightLayer } from '../src/motion/FlightLayer';
-import { StageProvider } from '../src/motion/stage-context';
-import { EFFECT_MS, flightMs } from '../src/motion/timing';
+import { AnchorProvider, AnchorRegistry, celebrate, FlightLayer, StageProvider, EFFECT_MS, flightMs } from '@deal-city/table-ui/motion';
 import { PendingStage } from '../src/tabletop/PendingStage';
 import { Tableau } from '../src/tabletop/Tableau';
 import { TimerRing } from '../src/tabletop/TimerRing';
@@ -15,7 +10,7 @@ import { renderTabletop } from './dom';
 import { atTable, payload, play } from './fixtures';
 import { staticStage, stubAnimations } from './motion';
 
-vi.mock('../src/motion/confetti', () => ({ celebrate: vi.fn(async () => undefined) }));
+vi.mock('../../../packages/table-ui/src/motion/confetti', () => ({ celebrate: vi.fn(async () => undefined) }));
 
 afterEach(() => {
   vi.useRealTimers();

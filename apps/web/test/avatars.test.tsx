@@ -3,9 +3,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AVATAR_COUNT } from '@deal-city/protocol/constants';
 import { describe, expect, it, vi } from 'vitest';
-import { Avatar, characterOf } from '../src/avatars/Avatar';
-import { AvatarPicker } from '../src/avatars/AvatarPicker';
-import { CHARACTERS } from '../src/avatars/characters';
+import { Avatar, characterOf, AvatarPicker, CHARACTERS } from '@deal-city/table-ui/avatars';
 import './dom';
 import { roomOf } from './fixtures';
 

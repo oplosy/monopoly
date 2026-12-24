@@ -1,17 +1,15 @@
 import { autoPayment, legalIntentsForView, waitingOnView, type Intent, type IntentOf } from '@deal-city/engine';
 import type { GameStatePayload } from '@deal-city/protocol';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
-import { useAmbience } from '../audio/audio-context';
+import { useAmbience } from '@deal-city/table-ui/audio';
 import { useChatBubbles } from '../chat/bubbles';
 import { ChatButton } from '../chat/ChatButton';
 import { ChatSheet } from '../chat/ChatSheet';
 import { useHasVoice, useVoice, useVoiceApi } from '../voice/context';
 import { VoiceButton } from '../voice/VoiceButton';
-import { MotionStage } from '../motion/MotionStage';
-import { useStage, useStaged, useStageEffect } from '../motion/stage-context';
-import { moveOptions, playBlocker, playOptions, type PlayKind, type PlayOption } from '../game/choices';
-import { meAsPlayer, myRole, namesFrom } from '../game/derive';
-import { cardName } from '../game/log';
+import { MotionStage } from './MotionStage';
+import { useStage, useStaged, useStageEffect } from '@deal-city/table-ui/motion';
+import { moveOptions, playBlocker, playOptions, type PlayKind, type PlayOption, meAsPlayer, myRole, namesFrom, cardName } from '@deal-city/table-ui/game';
 import { PaperPage } from '../pages/PaperPage';
 import { seatPlan } from '../scene/geometry';
 import { BackdropVideo } from '../scene/BackdropVideo';
@@ -52,7 +50,7 @@ import { useKeyedSelection } from './selection';
 import { Tableau } from './Tableau';
 import { TimerRing } from './TimerRing';
 import './tabletop.css';
-import '../motion/motion.css';
+import '@deal-city/table-ui/motion/motion.css';
 
 /** Clicks inside these never count as clicking the empty table. */
 const INTERACTIVE = 'button, input, label, [role="dialog"], .tray, .log-drawer, .chat-sheet, .voice-controls, .hud';

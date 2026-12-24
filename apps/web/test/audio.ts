@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
-import type { Cue } from '../src/audio/cues';
-import type { AudioDeps, AudioFormat, AudioManager } from '../src/audio/manager';
-import { DEFAULT_SETTINGS, type AudioSettings, type SettingsStore } from '../src/audio/settings';
+import {
+  type Cue, type AudioDeps, type AudioFormat, type AudioManager, DEFAULT_SETTINGS, type AudioSettings, type SettingsStore,
+} from '@deal-city/table-ui/audio';
 
 /** An AudioParam that remembers the first value it was scheduled to, and its latest value. */
 function param(value: number) {
@@ -114,7 +114,7 @@ export function fakeAudioContext(opts: { resumes?: boolean } = {}) {
     /** A "decoded" buffer remembers the bytes it came from. */
     decodeAudioData: vi.fn(async (data: ArrayBuffer) => ({ decoded: new TextDecoder().decode(data) })),
   };
-  return { ctx: raw as unknown as import('../src/audio/synth').SynthContext, raw, voices, gains, filters };
+  return { ctx: raw as unknown as import('@deal-city/table-ui/audio').SynthContext, raw, voices, gains, filters };
 }
 
 export type FakeAudio = ReturnType<typeof fakeAudioContext>;
@@ -143,7 +143,7 @@ export function fakeAudioDeps(opts: { format?: AudioFormat; settings?: Partial<A
     if (opts.failing?.some((stem) => url.includes(stem))) throw new Error(`404 ${url}`);
     return new TextEncoder().encode(url).buffer as ArrayBuffer;
   });
-  const createContext = vi.fn(() => (opts.noAudio ? null : (fake.raw as unknown as import('../src/audio/manager').AudioContextLike)));
+  const createContext = vi.fn(() => (opts.noAudio ? null : (fake.raw as unknown as import('@deal-city/table-ui/audio').AudioContextLike)));
   const deps: AudioDeps = { settings, createContext, fetchSound, format: opts.format ?? 'ogg', now: () => clock.t, baseUrl: '/sounds/' };
   return { deps, fake, clock, settings, fetchSound, createContext };
 }

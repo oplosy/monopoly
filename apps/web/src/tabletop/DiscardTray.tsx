@@ -1,6 +1,6 @@
 import { HAND_LIMIT } from '@deal-city/engine';
 import { useRef } from 'react';
-import { plural } from '../game/log';
+import { plural } from '@deal-city/table-ui/game';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { Countdown } from './Countdown';
 

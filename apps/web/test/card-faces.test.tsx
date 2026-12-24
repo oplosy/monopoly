@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { ACTIONS, CARDS, COLORS, PROPERTY_NAMES, rentRuleText, type ActionKind } from '@deal-city/engine';
-import { CardBack } from '../src/cards/CardBack';
-import { CardFace, type CardFaceProps } from '../src/cards/CardFace';
-import { MoneyFace } from '../src/cards/faces/MoneyFace';
-import { slicePath } from '../src/cards/faces/RentFace';
-import { cardLabel } from '../src/cards/labels';
-import { NAME_WRAP, RULE_WRAP, TITLE_WRAP, wrapLines } from '../src/cards/text';
-import { MONEY_TINTS } from '../src/cards/theme';
+import {
+  CardBack, CardFace, type CardFaceProps, MoneyFace, slicePath, cardLabel, NAME_WRAP, RULE_WRAP, TITLE_WRAP, wrapLines, MONEY_TINTS,
+} from '@deal-city/table-ui/cards';
 
 /** React escapes attribute text; mirror it to compare labels. */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#x27;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

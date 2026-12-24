@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CUE_LABEL, CUES, GAIN, MIN_GAP_MS, SAMPLES, SYNTHS } from '../src/audio/cues';
+import { CUE_LABEL, CUES, GAIN, MIN_GAP_MS, SAMPLES, SYNTHS } from '@deal-city/table-ui/audio';
 
 describe('the cue vocabulary', () => {
   it('gives every cue exactly one kind of sound: samples or a synthesized tune', () => {

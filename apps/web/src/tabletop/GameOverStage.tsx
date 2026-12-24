@@ -1,11 +1,10 @@
 import { isComplete, type Color, type GameView } from '@deal-city/engine';
 import { useId, useRef } from 'react';
 import { useNavigate } from 'react-router';
-import { Avatar } from '../avatars/Avatar';
-import { CardFace } from '../cards/CardFace';
-import type { Names } from '../game/log';
-import { useAnchor } from '../motion/anchor-context';
-import { useHidden } from '../motion/stage-context';
+import { Avatar } from '@deal-city/table-ui/avatars';
+import { CardFace } from '@deal-city/table-ui/cards';
+import type { Names } from '@deal-city/table-ui/game';
+import { useAnchor, useHidden } from '@deal-city/table-ui/motion';
 import { useGameStore } from '../store/context';
 import { useDialogFocus } from '../ui/useDialogFocus';
 

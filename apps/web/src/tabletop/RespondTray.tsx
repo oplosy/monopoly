@@ -1,7 +1,6 @@
 import type { GameView, Intent, IntentOf } from '@deal-city/engine';
 import { useRef } from 'react';
-import { describeAction } from '../game/derive';
-import type { Names } from '../game/log';
+import { describeAction, type Names } from '@deal-city/table-ui/game';
 import { useDialogFocus } from '../ui/useDialogFocus';
 import { useAnchoredPosition, type Box } from './anchored';
 import { Countdown } from './Countdown';

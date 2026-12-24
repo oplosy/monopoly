@@ -1,9 +1,8 @@
 import type { GameView } from '@deal-city/engine';
 import { useRef, type CSSProperties } from 'react';
-import { CardBack } from '../cards/CardBack';
-import { cardName, plural } from '../game/log';
-import { useAnchor } from '../motion/anchor-context';
-import { CountUp, useCountShift } from '../motion/stage-context';
+import { CardBack } from '@deal-city/table-ui/cards';
+import { cardName, plural } from '@deal-city/table-ui/game';
+import { useAnchor, CountUp, useCountShift } from '@deal-city/table-ui/motion';
 import { discardJitter, wedgeSpot } from '../scene/geometry';
 import type { PlaneRect } from '../scene/layout';
 import { dropClass, useDropState } from './drag';

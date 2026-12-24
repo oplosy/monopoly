@@ -1,7 +1,6 @@
 import type { GameView, Intent, IntentOf } from '@deal-city/engine';
 import { useState, type CSSProperties } from 'react';
-import type { PlayKind, PlayOption } from '../game/choices';
-import type { Names } from '../game/log';
+import type { PlayKind, PlayOption, Names } from '@deal-city/table-ui/game';
 import { PlayBadge, playBadge } from './PlayBadge';
 import { ColorChoice, RentForm } from './PlayForms';
 

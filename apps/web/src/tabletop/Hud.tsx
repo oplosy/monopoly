@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router';
-import { SoundControl } from '../audio/SoundControl';
-import { MotionControl } from '../motion/MotionControl';
+import { SoundControl } from '@deal-city/table-ui/audio';
+import { MotionControl } from '@deal-city/table-ui/motion';
 import { LeaveButton } from '../pages/LeaveButton';
 import { useHasVoice, useVoice, useVoiceApi } from '../voice/context';
 

@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { SAMPLES } from '../src/audio/cues';
+import { SAMPLES } from '@deal-city/table-ui/audio';
 
 const dir = new URL('../public/sounds/', import.meta.url);
 const stems = [...new Set(Object.values(SAMPLES).flat())];
