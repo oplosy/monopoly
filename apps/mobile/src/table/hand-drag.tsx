@@ -9,6 +9,8 @@ import { useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent a
 export const DRAG_START_PX = 10;
 /** The dragged card's center is this far above the finger, so the thumb does not cover it. */
 export const LIFT_PX = 60;
+/** Raised this far, the card also lands where it is drawn; a card that only slipped sideways does not. */
+const RAISED_PX = 24;
 const RETURN_MS = 200;
 
 /** Every play of the card but banking: `table` is the whole middle of the screen. */
@@ -68,6 +70,12 @@ function zoneAt({ x, y }: Point, ok: ReadonlySet<string>): string | null {
   return null;
 }
 
+/** The zone under the finger, or else the one the card itself lies on. */
+function landingAt(at: Point, start: Point, ok: ReadonlySet<string>): string | null {
+  const raised = start.y - at.y >= RAISED_PX;
+  return zoneAt(at, ok) ?? (raised ? zoneAt({ x: at.x, y: at.y - LIFT_PX }, ok) : null);
+}
+
 /** Dragging a hand card with one finger. The window follows the finger, so nothing on the table can lose it. */
 export function useHandDrag(options: Options): HandDrag {
   const [state, setState] = useState<DragState | null>(null);
@@ -93,18 +101,18 @@ export function useHandDrag(options: Options): HandDrag {
     const onMove = (ev: PointerEvent) => {
       if (ev.pointerId !== id) return;
       const at = { x: ev.clientX, y: ev.clientY };
-      if (drag) return show({ ...drag, at, over: zoneAt(at, drag.ok) });
+      if (drag) return show({ ...drag, at, over: landingAt(at, start, drag.ok) });
       if (Math.hypot(at.x - start.x, at.y - start.y) < DRAG_START_PX) return;
       const ok = latest.current.zonesFor(card);
       if (ok.size === 0) return end();
       dragged.current = true;
-      show({ card, ok, at, over: zoneAt(at, ok) });
+      show({ card, ok, at, over: landingAt(at, start, ok) });
     };
     const onUp = (ev: PointerEvent) => {
       if (ev.pointerId !== id) return;
       if (drag) {
         // The card is still drawn under the finger while the move is made, so its flight starts there.
-        const landed = latest.current.onDrop(card, zoneAt({ x: ev.clientX, y: ev.clientY }, drag.ok));
+        const landed = latest.current.onDrop(card, landingAt({ x: ev.clientX, y: ev.clientY }, start, drag.ok));
         if (!landed) glideBack(el, drag.at);
       }
       end();

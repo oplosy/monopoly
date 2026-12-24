@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen } from '@testing-library/react';
 import { legalIntentsForView, viewFor } from '@deal-city/engine';
+import { makeState } from '@deal-city/engine/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 import { scene, type SceneName } from '../src/scenes';
 import { phoneDrop } from '../src/table/hand-drag';
 import { button, handCard, openScene, settle, sheet, tile } from './dom';
+import { saved } from './table';
 
 const drop = (name: SceneName, card: string, zone: string | null) => {
   const view = viewFor(scene(name).state, 'me');
@@ -84,6 +86,51 @@ describe('dragging', () => {
     await settle();
     expect(tile(/Bora's Red/)).toHaveClass('is-target');
     expect(tile(/Cleo's Orange/)).toHaveClass('is-dim');
+  });
+
+  it('takes the card where it is drawn, above the finger', async () => {
+    const { sent } = await openScene('start');
+    const row = zone('table');
+    document.elementsFromPoint = (_x, y) => (y < 250 ? [row] : []);
+    const card = handCard('prop-red-1');
+    // The finger is still over the hand; the card, 60 px higher, lies on my row.
+    fireEvent.pointerDown(card, finger(1, 100, 320));
+    fireEvent.pointerMove(card, finger(1, 100, 290));
+    expect(row).toHaveClass('is-over');
+    fireEvent.pointerUp(card, finger(1, 100, 290));
+    await settle();
+    expect(sent).toEqual([{ type: 'playProperty', card: 'prop-red-1', color: 'red' }]);
+  });
+
+  it('does not play a card that only slipped sideways', async () => {
+    const { sent } = await openScene('start');
+    const row = zone('table');
+    document.elementsFromPoint = (_x, y) => (y < 250 ? [row] : []);
+    const card = handCard('prop-red-1');
+    fireEvent.pointerDown(card, finger(1, 100, 290));
+    fireEvent.pointerMove(card, finger(1, 120, 286));
+    fireEvent.pointerUp(card, finger(1, 120, 286));
+    await settle();
+    expect(sent).toEqual([]);
+  });
+
+  it('works again after a group I was reading is gone', async () => {
+    const state = makeState({
+      players: [
+        { id: 'me', hand: ['act-slyDeal-1', 'money-1-1'] },
+        { id: 'bora', groups: [{ color: 'brown', cards: ['prop-brown-1'] }] },
+      ],
+    });
+    const { sent, match } = await openScene(saved(state));
+    fireEvent.click(tile(/Bora's Brown/));
+    await settle();
+    await act(async () => void (await match().send({ type: 'playSlyDeal', card: 'act-slyDeal-1', targetCard: 'prop-brown-1' })));
+    await settle();
+    expect(screen.queryByRole('dialog')).toBeNull();
+    hold('money-1-1', 'bank');
+    expect(ghost()).not.toBeNull();
+    await release('money-1-1');
+    expect(sent).toHaveLength(2);
   });
 
   it('takes a small movement for a tap', async () => {

@@ -54,6 +54,8 @@ export const TEXT = {
   wins: (name: string) => `${name} wins!`,
   playAgain: 'Play again',
   newGame: 'New game',
+  newGameAsk: 'This ends the game you are playing.',
+  startNewGame: 'Start a new game',
   sound: 'Sound',
   animations: 'Animations',
   opponents: (n: number) => `${n} opponent${n === 1 ? '' : 's'}`,

@@ -98,3 +98,26 @@ test('the app asks no other host for anything', async ({ page }) => {
   await openCrowded(page, 844, 390);
   expect([...hosts]).toEqual(['127.0.0.1:3200']);
 });
+
+test('the rent form keeps its Charge button on a short screen', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 300 });
+  await page.goto('/?scene=crowded');
+  await page.locator('[data-card="rent-any-1"]').tap({ position: { x: 20, y: 30 } });
+  await page.waitForTimeout(350);
+  await page.locator('.choice.primary').tap();
+  const charge = page.getByRole('button', { name: /^Charge/ });
+  const box = (await charge.boundingBox())!;
+  expect(box.y + box.height).toBeLessThanOrEqual(300);
+  await charge.click({ trial: true });
+});
+
+test('cards in the air stay out of an open sheet', async ({ page }) => {
+  await page.goto('/?scene=start');
+  await page.locator('[data-card="act-passGo-1"]').tap({ position: { x: 20, y: 40 } });
+  await page.waitForTimeout(350);
+  await page.locator('.choice.primary').tap();
+  await expect(page.locator('.flight').first()).toBeVisible();
+  await page.locator('[data-card="money-1-1"]').tap({ position: { x: 20, y: 40 } });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  expect(await page.locator('.flight-layer').evaluate((el) => getComputedStyle(el).visibility)).toBe('hidden');
+});

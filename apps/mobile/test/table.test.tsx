@@ -148,6 +148,12 @@ describe('ending a turn', () => {
     expect(sent).toEqual([{ type: 'endTurn' }]);
   });
 
+  it('says how many cards I really can play', async () => {
+    await openScene(saved(makeState({ players: [{ id: 'me', hand: ['money-1-1', 'act-justSayNo-1'] }, { id: 'bora' }] })));
+    await tap(screen.getByRole('button', { name: 'End turn' }));
+    expect(sheet()).toHaveTextContent('You can still play 2 cards');
+  });
+
   it('ends at once with no plays left', async () => {
     const { sent } = await openScene(saved(makeState({ players: [{ id: 'me', hand: ['money-1-1'] }, { id: 'bora' }], playsLeft: 0 })));
     await tap(screen.getByRole('button', { name: 'End turn' }));
@@ -215,7 +221,12 @@ describe('the table', () => {
   it('starts a game against two bots from the menu', async () => {
     const { view } = await openScene('start');
     await tap(tile(/^Menu/));
+    const before = view().version;
     await tap(button(/2 opponents/));
+    // A slip must not cost me the game I am in.
+    expect(view().version).toBe(before);
+    expect(view().players).toHaveLength(2);
+    await tap(button('Start a new game'));
     await settle();
     expect(view().players).toHaveLength(3);
   });

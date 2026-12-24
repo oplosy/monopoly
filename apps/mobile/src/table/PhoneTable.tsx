@@ -67,6 +67,13 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
   const discardKey = role?.kind === 'discard' ? `discard:${view.turn.playerId}` : '';
   const [discards, setDiscards] = useKeyedSelection(discardKey, () => []);
 
+  // What I was reading can leave the table: forget it, or it would open again later and hold up my drags.
+  const gone =
+    (open?.sheet === 'group' && !view.players.some((p) => p.groups.some((g) => g.id === open.group))) ||
+    (open?.sheet === 'card' && !view.hand.includes(open.card)) ||
+    (open?.sheet === 'endTurn' && view.turn.playerId !== view.me);
+  if (gone) setOpen(null);
+
   const close = useCallback(() => setOpen(null), []);
   const send = (intent: Intent) => {
     // One move per table: a second tap in the same instant was meant for the table before it.
@@ -124,11 +131,11 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
     if (targets.pick) targets.pick();
     else if (!aim || targets.cards.length > 0) setOpen({ sheet: 'group', group: group.id });
   };
-  const playable = view.hand.some((id) => playBlocker(view, playOptions(legal, id)) === null);
+  const playable = view.hand.filter((id) => playBlocker(view, playOptions(legal, id)) === null).length;
   const action =
     role?.kind === 'discard'
       ? { label: TEXT.discardAsk(role.count), disabled: discards.length !== role.count, run: () => send({ type: 'discard', cards: [...discards] }) }
-      : { label: TEXT.endTurn, disabled: !myTurn, run: () => (playable ? setOpen({ sheet: 'endTurn' }) : send({ type: 'endTurn' })) };
+      : { label: TEXT.endTurn, disabled: !myTurn, run: () => (playable > 0 ? setOpen({ sheet: 'endTurn' }) : send({ type: 'endTurn' })) };
 
   const groupSheet = (id: string): ReactNode => {
     const owner = view.players.find((p) => p.groups.some((g) => g.id === id));
@@ -191,7 +198,7 @@ export function PhoneTable({ seats, log, onSend, onNewGame }: Props) {
   } else if (open?.sheet === 'endTurn' && myTurn) {
     sheet = (
       <Sheet label={TEXT.endTurn} onClose={close} className="menu-sheet">
-        <p className="sheet-title">{TEXT.endTurnAsk(view.turn.playsLeft)}</p>
+        <p className="sheet-title">{TEXT.endTurnAsk(Math.min(playable, view.turn.playsLeft))}</p>
         <button type="button" className="choice primary" onClick={() => send({ type: 'endTurn' })}>
           {TEXT.endTurn}
         </button>
