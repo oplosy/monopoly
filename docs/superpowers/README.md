@@ -18,7 +18,7 @@ The web game is finished: its plans are implemented and merged to `main`. The ph
 
 ## Plans (`plans/`)
 
-`2026-12-24-mobile-1-core.md` is the first of four phone app plans: shared table code, the bot, and offline matches with saves.
+`2026-12-24-mobile-1-core.md` is the first of four phone app plans: shared table code, the bot, and offline matches with saves. `2026-12-24-mobile-2-table.md` is the second: the phone table.
 
 The web game has one plan per piece of work, all complete with every step ticked: Plans 1–8 and 10–14, table controls and card type legibility. Plan 9 (the painted picnic scene, PR #10) was never merged; its branch is kept as the tag `archive/plan-9-scene-art`.
 
