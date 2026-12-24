@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        // The table's boxes have fixed sizes, so a large system font would cut its words off.
+        getBridge().getWebView().getSettings().setTextZoom(100);
         // Also draws beside a camera cutout; the page keeps its own content clear of it.
         EdgeToEdge.enable(this);
     }

@@ -71,6 +71,8 @@ describe('loading', () => {
     const settings = { language: 'fr', name: '  Ada Lovelace the First ', character: 99, hints: ['goal', 7, 'nonsense'] };
     const { storage } = slowStorage({ settings: JSON.stringify(settings) });
     expect((await createStore(storage).load()).settings).toEqual({ language: null, name: 'Ada Lovelace', character: 0, hints: ['goal'] });
+    const { storage: odd } = slowStorage({ settings: JSON.stringify({ character: '1' }) });
+    expect((await createStore(odd).load()).settings.character).toBe(0);
     const { storage: broken } = slowStorage({ settings: '{"lang' });
     expect((await createStore(broken).load()).settings).toEqual(DEFAULTS);
   });

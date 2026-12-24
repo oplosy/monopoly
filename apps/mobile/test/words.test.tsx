@@ -37,6 +37,12 @@ describe.each<Language>(['en', 'tr'])('%s', (language) => {
     expect(own.filter(([, text]) => BORROWED.test(text))).toEqual([]);
   });
 
+  it('reads well about a player called "You"', () => {
+    for (const line of Object.values(LANGUAGES[language].words.log) as (string | ((...parts: unknown[]) => string))[]) {
+      if (typeof line === 'function') expect(line('You', 'You', 'You', 'You')).not.toContain("You's");
+    }
+  });
+
   it('fits every card', () => {
     setLanguage(language);
     const fits = (text: string, budget: number, lines: number) => {

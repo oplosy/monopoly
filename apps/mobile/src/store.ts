@@ -86,7 +86,7 @@ function parseSettings(raw: string | null): Settings {
   return {
     language: language === 'en' || language === 'tr' ? language : DEFAULTS.language,
     name: typeof name === 'string' ? cleanName(name) : DEFAULTS.name,
-    character: CHARACTERS[character as number] ? (character as number) : DEFAULTS.character,
+    character: Number.isInteger(character) && CHARACTERS[character as number] ? (character as number) : DEFAULTS.character,
     hints: Array.isArray(hints) ? HINT_IDS.filter((id) => hints.includes(id)) : [],
   };
 }

@@ -117,7 +117,9 @@ export const words: Words = {
   log: {
     ...WEB.log,
     justSayNo: (who, against) => `${who} said No Way to ${against}`,
-    // These two must also read well for a player called "You".
+    // These must also read well for a player called "You".
+    turn: (who) => `Turn: ${who}`,
+    swapped: (a, cardA, b, cardB) => `Swap: ${a} (${cardA}) ↔ ${b} (${cardB})`,
     buildingsToBank: (who) => `${who}: buildings went to the bank`,
     gameOver: (winner) => `Winner: ${winner}`,
   },
