@@ -62,6 +62,20 @@ export const text = {
   title: 'Deal City',
   yourTurn: 'Your turn',
   theirTurn: (name: string) => `${name}'s turn`,
+  hints: {
+    goal: 'Collect three complete sets to win.',
+    plays: 'You can play up to three cards a turn. Moving cards on your table is free.',
+    bank: 'Bank it as money, or use what it does. Money protects your properties.',
+    pay: 'Pay from your bank or your table. You get no change.',
+    gotIt: 'Got it',
+    skip: 'Skip hints',
+  },
+  rules: [
+    ['Goal', 'Be the first with three complete sets, each in a different color.'],
+    ['Your turn', 'Draw 2 cards, or 5 when your hand is empty. Play up to 3. Then keep at most 7 in your hand.'],
+    ['Bank and properties', 'Money, action and rent cards can go to your bank. Properties go to your table and earn rent.'],
+    ['Paying', 'Pay from your bank or your table, never from your hand. There is no change.'],
+  ] as [string, string][],
   /** Everything away from the table. */
   screens: {
     you: 'You',
@@ -70,6 +84,9 @@ export const text = {
     continue: 'Continue',
     play: 'Play',
     settings: 'Settings',
+    howTo: 'How to play',
+    hintsAgain: 'Show hints again',
+    leaveAsk: 'Go to Home? Your game is saved.',
     yourName: 'Your name',
     yourCharacter: 'Your character',
     opponents: 'Opponents',

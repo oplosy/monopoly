@@ -5,13 +5,15 @@ import { followPhoneMotion } from './calm';
 import { createLocalMatch, randomSeed, type LocalMatch, type LocalMatchOptions } from './match/local-match';
 import type { SavedMatch } from './match/types';
 import { Home, type Notice } from './screens/Home';
+import { HowTo } from './screens/HowTo';
 import { NewGame } from './screens/NewGame';
 import { Settings as SettingsScreen } from './screens/Settings';
+import { HINT_IDS, type HintId } from './hints';
 import { newSeats, shownSeats } from './seats';
 import { DEFAULTS, type Settings, type Store } from './store';
 import { createIdleGate, type IdleGate } from './table/idle-gate';
 import { PhoneStage } from './table/PhoneStage';
-import { PhoneTable } from './table/PhoneTable';
+import { PhoneTable, type PhoneTableProps } from './table/PhoneTable';
 import { TEXT, phoneLanguage, setLanguage, type Language } from './words';
 
 const LOG_LIMIT = 60;
@@ -23,7 +25,7 @@ interface Playing {
   gate: IdleGate;
   bots: 1 | 2;
 }
-type Place = { at: 'home' | 'new' | 'settings' } | { at: 'table'; playing: Playing };
+type Place = { at: 'home' | 'new' | 'howTo' | 'settings' } | { at: 'table'; playing: Playing };
 let nextId = 0;
 
 export interface AppProps {
@@ -90,11 +92,14 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
     setPlace({ at: 'home' });
   };
 
+  const seeHints = (ids: readonly HintId[]) => change({ ...settings, hints: HINT_IDS.filter((id) => ids.includes(id) || settings.hints.includes(id)) });
+  const hintsAgain = { anySeen: settings.hints.length > 0, onReset: () => change({ ...settings, hints: [] }) };
+
   // Nothing to show until the saved game and the language are known.
   let screen: ReactNode = null;
   if (ready && place.at === 'table') {
     const { playing } = place;
-    screen = <MatchTable key={playing.id} {...playing} onAgain={() => newGame(playing.bots, settings)} onHome={home} />;
+    screen = <MatchTable key={playing.id} {...playing} hints={open ? undefined : { seen: settings.hints, onSeen: seeHints }} onAgain={() => newGame(playing.bots, settings)} onHome={home} />;
   } else if (ready && place.at === 'new') {
     screen = (
       <NewGame
@@ -106,10 +111,13 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
         }}
       />
     );
+  } else if (ready && place.at === 'howTo') {
+    screen = <HowTo {...hintsAgain} onBack={home} />;
   } else if (ready && place.at === 'settings') {
     screen = (
       <SettingsScreen
         language={settings.language ?? language}
+        {...hintsAgain}
         onBack={home}
         onLanguage={(next) => {
           setLanguage(next);
@@ -124,6 +132,7 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
         notice={notice}
         onContinue={() => saved && play(saved)}
         onPlay={() => setPlace({ at: 'new' })}
+        onHowTo={() => setPlace({ at: 'howTo' })}
         onSettings={() => setPlace({ at: 'settings' })}
       />
     );
@@ -136,7 +145,7 @@ export function App({ store, open, language = phoneLanguage(navigator.language),
   );
 }
 
-function MatchTable({ match, gate, onAgain, onHome }: Playing & { onAgain(): void; onHome(): void }) {
+function MatchTable({ match, gate, ...rest }: Playing & Pick<PhoneTableProps, 'hints' | 'onAgain' | 'onHome'>) {
   const [log, setLog] = useState<LogEntry[]>([]);
   const seats = useMemo(() => shownSeats(match.current().seats), [match]);
   useEffect(
@@ -158,7 +167,7 @@ function MatchTable({ match, gate, onAgain, onHome }: Playing & { onAgain(): voi
   }, [match]);
   return (
     <PhoneStage match={match} gate={gate}>
-      <PhoneTable seats={seats} log={log} onSend={match.send} onAgain={onAgain} onHome={onHome} />
+      <PhoneTable seats={seats} log={log} onSend={match.send} hints={rest.hints} onAgain={rest.onAgain} onHome={rest.onHome} />
     </PhoneStage>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { useBack } from '../../back';
 
 /** Taps this soon after a sheet appears were meant for what was there before it. */
 const SETTLE_MS = 300;
@@ -19,6 +20,7 @@ export function Sheet({ label, onClose, className = '', children }: Props) {
     openedAt.current = Date.now();
     panel.current?.focus();
   }, []);
+  useBack(() => onClose?.(), onClose !== undefined);
   useEffect(() => {
     if (!onClose) return;
     const onKey = (e: KeyboardEvent) => {

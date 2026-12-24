@@ -1,16 +1,17 @@
 import { TEXT, type Language } from '../words';
+import { HintsAgain, type HintsAgainProps } from './HintsAgain';
 import { Screen } from './Screen';
 import { Switches } from './Switches';
 
 const LANGUAGES: [Language, string][] = [['tr', 'Türkçe'], ['en', 'English']];
 
-interface Props {
+interface Props extends HintsAgainProps {
   language: Language;
   onLanguage(language: Language): void;
   onBack(): void;
 }
 
-export function Settings({ language, onLanguage, onBack }: Props) {
+export function Settings({ language, onLanguage, onBack, ...hints }: Props) {
   return (
     <Screen title={TEXT.screens.settings} onBack={onBack}>
       <div className="settings">
@@ -23,6 +24,7 @@ export function Settings({ language, onLanguage, onBack }: Props) {
           ))}
         </fieldset>
         <Switches />
+        <HintsAgain {...hints} />
       </div>
     </Screen>
   );

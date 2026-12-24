@@ -36,11 +36,13 @@ for (const bots of [1, 2]) {
     // One game with animations off; the other starts with the cards flying and switches them off to finish sooner.
     if (bots === 2) await page.addInitScript(() => localStorage.setItem('dealcity.motion', 'off'));
     await page.goto('/?seed=18&fast=1');
-    await page.getByRole('button', { name: 'Play' }).tap();
+    await page.getByRole('button', { name: 'Play', exact: true }).tap();
     await page.getByRole('button', { name: String(bots), exact: true }).tap();
     await page.getByRole('button', { name: 'Start' }).tap();
     const over = page.getByRole('button', { name: 'Play again' });
     const deadline = Date.now() + 150_000;
+    const hints = new Set<string>();
+    let leaveAt = bots === 1 ? Date.now() + 8_000 : Infinity;
     let calmAt = bots === 1 ? Date.now() + 30_000 : Infinity;
     while (!(await over.isVisible())) {
       expect(Date.now(), 'the game ends').toBeLessThan(deadline);
@@ -50,6 +52,25 @@ for (const bots of [1, 2]) {
         await page.waitForTimeout(320);
         await page.getByRole('switch', { name: 'Animations' }).tap();
         await page.getByRole('button', { name: 'Keep playing' }).tap();
+      }
+      if (Date.now() > leaveAt && !(await page.locator('.sheet, .aim').count())) {
+        leaveAt = Infinity;
+        await page.locator('.menu').tap();
+        await page.waitForTimeout(320);
+        await page.getByRole('button', { name: 'Home' }).tap();
+        await page.getByRole('button', { name: 'Continue' }).tap();
+      }
+      // One game reads its hints; the other plays past them.
+      const hint = page.getByRole('note');
+      if (bots === 1 && (await hint.isVisible())) {
+        const text = (await hint.locator('p').textContent())!;
+        expect(hints, 'a hint comes once').not.toContain(text);
+        hints.add(text);
+        // The sheet takes no taps in its first moment.
+        await page.waitForTimeout(320);
+        await hint.getByRole('button', { name: 'Got it' }).tap();
+        await expect(hint.filter({ hasText: text })).toHaveCount(0);
+        continue;
       }
       if (!(await playOn(page))) await page.waitForTimeout(60);
       const outside = await page.evaluate(() =>
@@ -63,6 +84,10 @@ for (const bots of [1, 2]) {
       expect(outside).toEqual([]);
     }
     expect(errors).toEqual([]);
+    if (bots === 1) {
+      expect(leaveAt, 'left for Home once').toBe(Infinity);
+      expect(hints.size, [...hints].join('\n')).toBe(4);
+    }
   });
 }
 

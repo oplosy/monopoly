@@ -11,10 +11,11 @@ interface Props {
   notice: Notice | null;
   onContinue(): void;
   onPlay(): void;
+  onHowTo(): void;
   onSettings(): void;
 }
 
-export function Home({ canContinue, notice, onContinue, onPlay, onSettings }: Props) {
+export function Home({ canContinue, notice, onContinue, onPlay, onHowTo, onSettings }: Props) {
   const [asking, setAsking] = useState(false);
   const moving = useMotionSetting() === 'on';
   const t = TEXT.screens;
@@ -31,9 +32,14 @@ export function Home({ canContinue, notice, onContinue, onPlay, onSettings }: Pr
         <button type="button" className={canContinue ? 'choice' : 'choice primary'} onClick={() => (canContinue ? setAsking(true) : onPlay())}>
           {t.play}
         </button>
-        <button type="button" className="choice quiet" onClick={onSettings}>
-          {t.settings}
-        </button>
+        <div className="pair">
+          <button type="button" className="choice quiet" onClick={onHowTo}>
+            {t.howTo}
+          </button>
+          <button type="button" className="choice quiet" onClick={onSettings}>
+            {t.settings}
+          </button>
+        </div>
       </nav>
       {note && (
         <p className="notice" role="status">

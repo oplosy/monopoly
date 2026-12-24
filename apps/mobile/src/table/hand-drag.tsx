@@ -59,6 +59,8 @@ export interface HandDrag {
   state: DragState | null;
   press(card: string, e: ReactPointerEvent<HTMLElement>): void;
   /** True for the click a browser may add at the end of a drag. */
+  /** Puts the held card back. */
+  cancel(): void;
   isDragClick(e: MouseEvent): boolean;
 }
 
@@ -141,6 +143,7 @@ export function useHandDrag(options: Options): HandDrag {
   return {
     state,
     press,
+    cancel: () => stop.current?.(),
     isDragClick: (e) => dragged.current && e.detail > 0,
   };
 }

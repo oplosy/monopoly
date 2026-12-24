@@ -28,13 +28,30 @@ async function expectTidy(page: Page, what: string) {
   expect(problems, what).toEqual([]);
 }
 
+/** A hint is whole on the screen and leaves the hand free. */
+async function expectHintFits(page: Page, text: string) {
+  const hint = page.getByRole('note');
+  await expect(hint).toContainText(text);
+  const at = (await hint.boundingBox())!;
+  const cards = (await page.locator('.hand-card').first().boundingBox())!;
+  const { width, height } = page.viewportSize()!;
+  expect(at.x).toBeGreaterThanOrEqual(0);
+  expect(at.x + at.width).toBeLessThanOrEqual(width);
+  expect(at.y).toBeGreaterThanOrEqual(0);
+  expect(cards.y + cards.height, 'the hand stays on the screen').toBeLessThanOrEqual(height);
+  expect(at.y + at.height, 'above the hand').toBeLessThanOrEqual(cards.y + 1);
+}
+
 test('a Turkish game goes on after the app is closed', async ({ page }) => {
   await page.goto('/?seed=18&fast&lang=tr');
-  await page.getByRole('button', { name: 'Oyna' }).tap();
+  await page.getByRole('button', { name: 'Oyna', exact: true }).tap();
   await page.getByRole('textbox', { name: 'Adın' }).fill('Muhammedalim');
   await page.getByRole('button', { name: '2', exact: true }).tap();
   await expectTidy(page, 'new game');
   await page.getByRole('button', { name: 'Başla' }).tap();
+  await expectHintFits(page, 'Üç tam set');
+  await page.getByRole('button', { name: 'Anladım' }).tap();
+  await expectHintFits(page, 'en çok üç kart');
   await page.locator('.hand-card.tone-playable').first().tap({ position: { x: 20, y: 30 } });
   await page.waitForTimeout(350);
   await page.locator('.choice').last().tap();
@@ -56,4 +73,10 @@ test('every page fits a short phone', async ({ page }) => {
   await expectTidy(page, 'home with a notice');
   await page.getByRole('button', { name: 'Ayarlar' }).tap();
   await expectTidy(page, 'settings');
+  await page.getByRole('button', { name: 'Geri' }).tap();
+  await page.getByRole('button', { name: 'Nasıl oynanır' }).tap();
+  // The rules are longer than the screen: the last button is reached by scrolling, and nothing runs off sideways.
+  await page.getByRole('button', { name: 'İpuçlarını yeniden göster' }).scrollIntoViewIfNeeded();
+  await expect(page.getByRole('button', { name: 'İpuçlarını yeniden göster' })).toBeInViewport();
+  expect(await page.evaluate(() => [...document.querySelectorAll('.screen, .rules *')].filter((el) => el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0).length)).toBe(0);
 });

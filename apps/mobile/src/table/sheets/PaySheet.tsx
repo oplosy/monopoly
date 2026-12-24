@@ -2,6 +2,7 @@ import { autoPayment, payableAssets, totalValue, validatePayment, type GameView,
 import { colorOf, describeAction, meAsPlayer, type Names } from '@deal-city/table-ui/game';
 import { useStaged } from '@deal-city/table-ui/motion';
 import { useKeyedSelection } from '@deal-city/table-ui/play';
+import type { ReactNode } from 'react';
 import { TEXT } from '../../words';
 import { CardRow } from './CardsSheet';
 import { Sheet } from './Sheet';
@@ -10,11 +11,12 @@ interface Props {
   view: GameView;
   amount: number;
   name: Names;
+  hint?: ReactNode;
   onSend(intent: Intent): void;
 }
 
 /** What I owe, and everything I can pay it with. The engine's own choice is picked to begin with. */
-export function PaySheet({ view, amount, name, onSend }: Props) {
+export function PaySheet({ view, amount, name, hint, onSend }: Props) {
   const busy = useStaged((s) => s.busy);
   const me = meAsPlayer(view);
   const pending = view.pending!;
@@ -40,6 +42,7 @@ export function PaySheet({ view, amount, name, onSend }: Props) {
           onPick: () => setPicked((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id])),
         }))}
       />
+      {hint}
       <p>{note}</p>
       <button type="button" className="choice primary" disabled={busy || problem !== null} onClick={() => onSend({ type: 'pay', cards: [...picked] })}>
         {everything && total < amount ? TEXT.payAll : TEXT.pay(total)}
